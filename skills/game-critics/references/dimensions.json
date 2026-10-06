@@ -1,0 +1,10 @@
+{
+ "format":"infinite-games-critique-dimensions","version":1,
+ "groups":{
+  "mechanics":{"skill":"game-mechanics-critic","dimensions":{"M1":"Input and game feel","M2":"Rules and feedback","M3":"Strategy and agency","M4":"Progression and rewards","M5":"Economy and pacing constraints","M6":"Failure, recovery and replay"}},
+  "storytelling":{"skill":"game-storytelling-critic","dimensions":{"S1":"Premise, stakes and player role","S2":"Characters and relationships","S3":"Causal agency and remembered consequences","S4":"Delivery and environmental storytelling","S5":"Theme expressed through mechanics","S6":"Pacing, payoff and continuing threads"}},
+  "aesthetics":{"skill":"game-aesthetics-critic","dimensions":{"A1":"Identity and coherence","A2":"Palette, lighting and contrast","A3":"Silhouette, material and hierarchy","A4":"Animation, audio and action sensation","A5":"Camera, spatial and UI legibility","A6":"Representation and content consistency"}},
+  "player-experience":{"skill":"game-player-experience-critic","dimensions":{"P1":"Audience and taste fit","P2":"Emotional tone and immersion","P3":"Perceived pacing and effort","P4":"Curiosity and desire to return","P5":"Trust, access and technical friction","P6":"Social experience and creative ownership"}}
+ },
+ "interpretation":"Research-informed coding taxonomy with engine-specific application questions; counts describe this selected corpus, not industry consensus or universal importance."
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Critics"
+  short_description: "Independent, evidence-based game criticism"
+  default_prompt: "Use $game-critics to play this build and critically review its aesthetics, mechanics, terrain and player experience."

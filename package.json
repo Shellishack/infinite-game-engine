@@ -1,0 +1,89 @@
+{
+  "name": "@infinite-games/engine",
+  "version": "0.2.0",
+  "private": false,
+  "type": "module",
+  "exports": {
+    "./authoring": "./src/authoring.js",
+    "./chunks": "./src/chunk-library.js",
+    "./chunk-versions": "./src/chunk-versions.js",
+    "./chunk-sharing": "./src/chunk-sharing.js",
+    "./engine-bootstrap": "./src/engine-bootstrap.js",
+    ".": "./src/index.js",
+    "./core": "./src/core.js",
+    "./server": "./src/co-op-server.js",
+    "./client": "./client/session.tsx",
+    "./harness": "./src/jobs.js",
+    "./project": "./src/project.js",
+    "./community": "./src/community-store.js",
+    "./contracts": "./src/contracts.ts",
+    "./client/types": "./client/types.ts",
+    "./client/session": "./client/session.tsx",
+    "./client/phaser": "./client/phaser.ts",
+    "./client/babylon": "./client/babylon.ts",
+    "./client/resources": "./client/resources.ts",
+    "./client/sprite-world": "./client/sprite-world.tsx",
+    "./client/three-world": "./client/three-world.tsx",
+    "./client/game-types": "./client/game-types.ts",
+    "./client/audio": "./client/audio.ts",
+    "./client/community": "./client/community.tsx",
+    "./code": "./src/code-runtime.js",
+    "./game-code": "./src/game-code.js",
+    "./client/runtime": "./src/client-runtime.js",
+    "./bootstrap": "./src/bootstrap-compiler.js",
+    "./client/code-tools": "./client/code-tools.tsx",
+    "./verification": "./src/verification.js",
+    "./server/runtime": "./src/server-runtime.js",
+    "./client/connection": "./client/connection.ts",
+    "./client/connection-settings": "./client/connection-settings.tsx"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "community": "node scripts/community-server.mjs",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node scripts/gameplay-check.mjs",
+    "test:website": "node scripts/check-website.mjs",
+    "test:code": "node scripts/check-code-runtime.mjs",
+    "test:platformer": "node scripts/check-platformer.mjs",
+    "serve": "node bin/infinite-games.mjs serve"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^8.0.0",
+    "@babylonjs/loaders": "^8.0.0",
+    "@noble/hashes": "^2.4.0",
+    "@playwright/test": "^1.56.1",
+    "acorn": "8.15.0",
+    "express": "5.1.0",
+    "express-rate-limit": "8.7.0",
+    "helmet": "8.1.0",
+    "phaser": "^3.90.0",
+    "pngjs": "^7.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  },
+  "bin": {
+    "infinite-games": "bin/infinite-games.mjs",
+    "convert-unity-assets": "bin/convert-unity-assets.mjs",
+    "convert-unreal-assets": "bin/convert-unreal-assets.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "client",
+    "scripts",
+    "skills",
+    "docs",
+    "community",
+    "README.md"
+  ]
+}

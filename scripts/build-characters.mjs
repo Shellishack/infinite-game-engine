@@ -1,0 +1,36 @@
+import { writeFileSync, readFileSync, copyFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+const project=JSON.parse(readFileSync('package.json','utf8')).name;
+if(!project.startsWith('infinite-'))throw new Error('Run from the owning game project.');
+function beveledBox(size){
+  const a=size.map(v=>v/2),r=Math.min(...a)*.24,b=a.map(v=>v-r),positions=[],normals=[],indices=[];
+  function face(points,normal){const unit=Math.hypot(...normal),n=normal.map(v=>v/unit);let p=points;const u=p[1].map((v,i)=>v-p[0][i]),v=p[2].map((v,i)=>v-p[0][i]),cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(cross.reduce((sum,x,i)=>sum+x*n[i],0)<0)p=[...p].reverse();const base=positions.length/3;for(const point of p){positions.push(...point);normals.push(...n);}indices.push(base,base+1,base+2);if(p.length===4)indices.push(base,base+2,base+3);}
+  for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){const other=[0,1,2].filter(i=>i!==axis),normal=[0,0,0];normal[axis]=sign;const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>{const p=[0,0,0];p[axis]=sign*a[axis];p[other[0]]=s*b[other[0]];p[other[1]]=t*b[other[1]];return p;});face(pts,normal);}
+  for(let along=0;along<3;along++){const [j,k]=[0,1,2].filter(i=>i!==along);for(const sj of [-1,1])for(const sk of [-1,1]){const normal=[0,0,0];normal[j]=sj;normal[k]=sk;const pts=[[-1,0],[1,0],[1,1],[-1,1]].map(([s,variant])=>{const p=[0,0,0];p[along]=s*b[along];p[j]=sj*(variant?b[j]:a[j]);p[k]=sk*(variant?a[k]:b[k]);return p;});face(pts,normal);}}
+  for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1])face([[sx*a[0],sy*b[1],sz*b[2]],[sx*b[0],sy*a[1],sz*b[2]],[sx*b[0],sy*b[1],sz*a[2]]],[sx,sy,sz]);
+  return {positions,normals,indices};
+}
+function character(infected=false){
+  const chunks=[],bufferViews=[],accessors=[],meshes=[],nodes=[],materials=[],animations=[];let offset=0;
+  const add=(data,type,componentType=5126)=>{const array=componentType===5123?new Uint16Array(data):new Float32Array(data),raw=Buffer.from(array.buffer),pad=Buffer.alloc(Math.ceil(raw.length/4)*4);raw.copy(pad);const view=bufferViews.length;bufferViews.push({buffer:0,byteOffset:offset,byteLength:raw.length});chunks.push(pad);offset+=pad.length;const n=type==='VEC3'?3:type==='VEC4'?4:1;const a={bufferView:view,componentType,count:data.length/n,type};if(type==='VEC3'){a.min=[0,1,2].map(i=>Math.min(...data.filter((_,j)=>j%3===i)));a.max=[0,1,2].map(i=>Math.max(...data.filter((_,j)=>j%3===i)));}if(type==='SCALAR'){a.min=[Math.min(...data)];a.max=[Math.max(...data)];}accessors.push(a);return accessors.length-1;};
+  const colors=infected?{skin:[.53,.6,.48],jacket:[.34,.37,.32],shirt:[.41,.36,.31],pants:[.27,.29,.28],boots:[.14,.12,.11],hair:[.23,.2,.16],bag:[.26,.25,.2],eyes:[.8,.68,.34]}:{skin:[.72,.52,.35],jacket:project==='infinite-automation'?[.16,.28,.39]:project==='infinite-homestead'?[.16,.42,.39]:[.26,.34,.22],shirt:[.61,.6,.52],pants:[.2,.26,.32],boots:[.15,.11,.08],hair:[.2,.12,.07],bag:[.36,.25,.15],eyes:[.08,.09,.08]};
+  for(const [name,c]of Object.entries(colors))materials.push({name,pbrMetallicRoughness:{baseColorFactor:[...c,1],metallicFactor:0,roughnessFactor:.88}});
+  function cube(name,size,color,position,parent){const {positions,normals,indices}=beveledBox(size),mesh=meshes.length;meshes.push({name,primitives:[{attributes:{POSITION:add(positions,'VEC3'),NORMAL:add(normals,'VEC3')},indices:add(indices,'SCALAR',5123),material:Object.keys(colors).indexOf(color)}]});const node=nodes.length;nodes.push({name,mesh,translation:position});if(parent!==undefined)(nodes[parent].children??=[]).push(node);return node;}
+  function joint(name,position,parent){const i=nodes.length;nodes.push({name,translation:position,children:[]});if(parent!==undefined)nodes[parent].children.push(i);return i;}
+  const root=joint('actor',[0,0,0]),hips=joint('hips',[0,.94,0],root),spine=joint('spine',[0,.3,0],hips),head=joint('head',[0,.54,0],spine);
+  cube('waist',[.48,.24,.29],'pants',[0,0,0],hips);cube('coat',[.58,.62,.34],'jacket',[0,.06,0],spine);cube('shirtfront',[.21,.39,.03],'shirt',[0,.12,.18],spine);cube('belt',[.52,.07,.33],'boots',[0,-.1,0],spine);
+  cube('face',[.34,.39,.31],'skin',[0,0,0],head);cube('haircap',[.37,.1,.33],'hair',[0,.2,-.01],head);cube('hairback',[.36,.26,.05],'hair',[0,.08,-.16],head);cube('nose',[.065,.07,.075],'skin',[0,-.035,.18],head);for(const x of [-.085,.085])cube('eye'+x,[.045,.035,.012],'eyes',[x,.035,.163],head);
+  cube('rucksack',[.45,.5,.22],'bag',[0,.02,-.26],spine);cube('packPocket',[.27,.22,.04],'boots',[0,-.09,-.4],spine);
+  const joints=[];
+  for(const sign of [-1,1]){const arm=joint(sign<0?'leftArm':'rightArm',[sign*.38,.26,0],spine),leg=joint(sign<0?'leftLeg':'rightLeg',[sign*.16,-.12,0],hips);cube('sleeve'+sign,[.18,.44,.21],'jacket',[0,-.22,0],arm);cube('hand'+sign,[.15,.19,.16],'skin',[0,-.53,0],arm);cube('trouser'+sign,[.21,.64,.25],'pants',[0,-.31,0],leg);cube('boot'+sign,[.25,.19,.37],'boots',[0,-.68,.055],leg);joints.push([arm,sign*.65],[leg,-sign*.65]);}
+  if(project==='infinite-automation'){cube('helmet',[.42,.16,.37],'shirt',[0,.25,0],head);cube('helmetbrim',[.48,.045,.44],'bag',[0,.18,.045],head);}if(project==='infinite-homestead'){cube('hatbrim',[.7,.05,.65],'bag',[0,.23,0],head);cube('hatcrown',[.43,.18,.4],'shirt',[0,.32,0],head);}
+  const times=add([0,.25,.5,.75,1],'SCALAR'),samplers=[],channels=[];
+  for(const [node,angle]of joints){const values=[0,angle,0,-angle,0].flatMap(a=>[Math.sin(a/2),0,0,Math.cos(a/2)]);const sampler=samplers.length;samplers.push({input:times,output:add(values,'VEC4'),interpolation:'LINEAR'});channels.push({sampler,target:{node,path:'rotation'}});}animations.push({name:'walk',samplers,channels});
+  const bin=Buffer.concat(chunks),gltf={asset:{version:'2.0',generator:'Infinite Games original articulated character builder'},scene:0,scenes:[{nodes:[root]}],nodes,meshes,materials,animations,buffers:[{byteLength:bin.length}],bufferViews,accessors};const json=Buffer.from(JSON.stringify(gltf)),padded=Buffer.alloc(Math.ceil(json.length/4)*4,32);json.copy(padded);const file=Buffer.alloc(12+8+padded.length+8+bin.length);file.write('glTF');file.writeUInt32LE(2,4);file.writeUInt32LE(file.length,8);file.writeUInt32LE(padded.length,12);file.writeUInt32LE(0x4e4f534a,16);padded.copy(file,20);const b=20+padded.length;file.writeUInt32LE(bin.length,b);file.writeUInt32LE(0x004e4942,b+4);bin.copy(file,b+8);return file;
+}
+const manifestPath=resolve('public/assets/manifest.json'),manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
+manifest.resources=manifest.resources.filter(r=>r.role!=='model');
+for(const type of ['survivor','infected']){const bytes=character(type==='infected'),hash=createHash('sha256').update(bytes).digest('hex'),file=resolve('public/assets',`${hash}.glb`);writeFileSync(file,bytes);manifest.resources.push({id:type,slot:type,role:'model',format:'glb',url:`/assets/${hash}.glb`,hash,bytes:bytes.length,views:['3d'],provenance:'Original authored articulated mesh, exported GLB; walk animation is embedded.'});}
+manifest.id=project+'-art-'+createHash('sha256').update(manifest.resources.map(r=>r.hash).join(':')).digest('hex').slice(0,12);
+writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');console.log(`${project}: generated two articulated GLB assets`);

@@ -1,0 +1,37 @@
+{
+  "reviews": 100,
+  "outlets": {
+    "PC Gamer": 42,
+    "Rock Paper Shotgun": 26,
+    "Eurogamer": 25,
+    "GamesRadar+": 7
+  },
+  "broadGenreLabels": 62,
+  "dimensionCodingCounts": {
+    "A1": 38,
+    "A2": 2,
+    "A3": 3,
+    "A4": 25,
+    "A5": 16,
+    "A6": 3,
+    "M1": 18,
+    "M2": 23,
+    "M3": 59,
+    "M4": 35,
+    "M5": 22,
+    "M6": 18,
+    "P1": 35,
+    "P2": 25,
+    "P3": 26,
+    "P4": 35,
+    "P5": 20,
+    "P6": 19,
+    "S1": 10,
+    "S2": 26,
+    "S3": 17,
+    "S4": 19,
+    "S5": 25,
+    "S6": 30
+  },
+  "interpretation": "Counts are annotations in selected passages, not importance weights, agreement rates, or a statement that uncoded dimensions are absent from full articles."
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playtest"
+  short_description: "Play and inspect games before the next iteration"
+  default_prompt: "Use $infinite-game-playtest to playtest this game and request an independent Game Critics review."

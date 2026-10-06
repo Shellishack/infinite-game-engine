@@ -1,0 +1,4 @@
+interface:
+  display_name: "Independent Game Review"
+  short_description: "Dispatch three concurrent Game Critics reviewers"
+  default_prompt: "Use $infinite-game-review to launch three concurrent Game Critics sub-agents for this build, each delivering its own report and evidence."

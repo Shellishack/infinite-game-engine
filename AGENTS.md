@@ -1,0 +1,19 @@
+# Engine code
+
+After changing playable behavior, follow `docs/PLAYTESTING.md`: acceptance checks, an active browser playtest completed by scenario coverage, without a session deadline, evidence review, and findings for the next development iteration. Do not equate scripted acceptance with a playtest or human enjoyment.
+
+Packaged skills: `skills/infinite-game-playtest/` captures coverage/evidence; `skills/infinite-game-review/` dispatches three concurrent independent children that load `skills/game-critics/`. Each critic delivers its own report and evidence; validate report completeness and actual play overlap, then retain all three separately from the panel summary and developer triage. Independent review is review-only unless implementation is separately authorized.
+
+Whole-game reviews cover storytelling, quantitative mechanics, aesthetics and contextual player experience through the four specialist skills. After every playtest follow `skills/game-critics/references/continuous-improvement.md`: assess and improve the relevant template/examples from observed evidence, preserve disagreements and coverage limits, and log a justified revision or no-change result. Do not calculate enjoyment from output rates or fabricate human response. The100-review corpus is selected-passage research, not direct play or representative audience sampling.
+
+Engine authoring/runtime/community skills belong in `engine/skills/`. Every game project owns a root `gameplay.md`; harness requests carry that design contract. Shared chunk loading must support bootstrap content, cached/community packages and live generation. Community imports are validated against the recipient's content contract and cannot import live player state or redefine core rules. See `docs/PROJECT-LAYOUT.md` and `docs/COMMUNITY.md`.
+
+This repository is independent from the sibling game repositories. Run tests and Git commands here. Games depend on this package locally via `file:../engine` during development.
+
+Keep the game-facing adapter contract provider-neutral. The engine owns model calls, validated content publication, serialized actions, and saves; adapters own legal gameplay rules. Do not put credentials in browser assets or world saves. `skills/infinite-game-engine/SKILL.md` describes the shared skill entry.
+
+The required bootstrap/runtime boundary is recorded in `docs/BOOTSTRAP-AND-RUNTIME.md`. Every game client embeds shared engine services plus its own game package. Prefer generating/assembling common and game-specific executable logic during bootstrap. Ordinary runtime jobs generate assets, storytelling, content data and bounded agent behaviors. Agent behavior may include code only through a separate isolated, versioned behavior runtime; media/story outputs are never evaluated as code. Explicit runtime core-rule extensions require bootstrap validation and compatibility/migration checks. The executable module compiler, client prediction runtime and isolated code API are implemented for the three new clients; see docs/EXECUTABLE-GAMEPLAY.md for supported limits. Keep arbitrary authored JavaScript replacement separate from bounded runtime extensions.
+
+Engine acceptance profiles must exercise the compiled client and authoritative state before a configured game build or generated candidate is trusted. Automation requires the platformer profile. Preserve the fingerprint-based gate and failed-publication behavior; do not bypass browser failures to mark a build verified.
+
+Server-first architecture: authoritative game logic, persistence and harness execution run in the npm-installable Express engine server, started with `infinite-games serve`. Website clients may connect to a separately configured local/LAN/HTTPS engine. Client prediction is advisory. Preserve origin/access-key checks and keep provider credentials out of browser code. See docs/SERVER-ARCHITECTURE.md.
