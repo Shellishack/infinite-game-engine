@@ -1,0 +1,1 @@
+{"name":"packaging-fixture","version":"0.1.0","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@infinite-games/engine":"file:../../.."}}

@@ -1,5 +1,7 @@
 # Infinite Games engine
 
+Native packaging: `infinite-games package init|doctor|build --target android|electron` prepares reusable Capacitor APK/AAB and Electron installer builds. Android includes local authority and durable offline saves; generation connects to an engine server. See [configuration, signing and verification](docs/PACKAGING.md), [Android build skill](skills/infinite-game-build-capacitor/SKILL.md) and [desktop build skill](skills/infinite-game-build-electron/SKILL.md). Native device testing and public desktop signing are reported separately from compilation.
+
 Headless art import: `convert-unity-assets` and `convert-unreal-assets` accept local assets or direct download URLs and prepare GLBs for Three.js, Babylon.js or PlayCanvas. See [conversion setup and limits](docs/ASSET-CONVERSION.md), [Unity skill](skills/convert-unity-assets/SKILL.md) and [Unreal skill](skills/convert-unreal-assets/SKILL.md). Native Unreal export requires a matching installed engine; Unity packages support source-model extraction rather than prefab reconstruction.
 
 The engine includes skills for editing/bootstrap, runtime preparation, community reuse and evidence-based playtesting in `skills/`. Each game project owns `gameplay.md`; the project loader includes that design contract in generation context. Run a configured game's `npm run bootstrap` to test, build and write its package manifest. See [project layout](docs/PROJECT-LAYOUT.md).

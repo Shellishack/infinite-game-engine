@@ -1,0 +1,1 @@
+{"gameId":"packaging-fixture","rulesVersion":1,"renderer":"babylonjs","entrypoints":{"client":"app/main.tsx","rules":"game/definition.js","server":"server.mjs"},"gameSkills":["skills/packaging-fixture/SKILL.md"],"e2e":{"suite":"packaging-fixture","required":true}}

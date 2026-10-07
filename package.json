@@ -4,6 +4,13 @@
   "private": false,
   "type": "module",
   "exports": {
+    "./packaging": "./src/packaging.js",
+    "./packaged-server": "./src/packaged-server.js",
+    "./local-session": "./src/local-session.js",
+    "./local-generation": "./src/local-generation.js",
+    "./local-store": "./src/local-store.js",
+    "./client/session-transport": "./client/session-transport.ts",
+    "./client/packaged-runtime": "./client/packaged-runtime.js",
     "./authoring": "./src/authoring.js",
     "./chunks": "./src/chunk-library.js",
     "./chunk-versions": "./src/chunk-versions.js",
@@ -78,6 +85,7 @@
     "convert-unreal-assets": "bin/convert-unreal-assets.mjs"
   },
   "files": [
+    "templates",
     "bin",
     "src",
     "client",

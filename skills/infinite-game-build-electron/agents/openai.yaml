@@ -1,0 +1,3 @@
+interface:
+  display_name: "Build Desktop Game"
+  short_description: "Package games and their engine as desktop installers"

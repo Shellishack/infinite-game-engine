@@ -1,0 +1,3 @@
+interface:
+  display_name: "Build Android Game"
+  short_description: "Package offline games as signed Android APK or AAB"

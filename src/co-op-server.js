@@ -12,16 +12,18 @@ import express from 'express';
 import helmet from 'helmet';
 import {rateLimit} from 'express-rate-limit';
 import {matchesAccessKey,originAllowed,canonicalOrigins} from './server-security.js';
+import {createLocalGenerationService} from './local-generation.js';
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2' };
 async function body(req,limit=16384) { requireRule(req.body&&typeof req.body==='object'&&!Array.isArray(req.body),'JSON object required');requireRule(Buffer.byteLength(JSON.stringify(req.body))<=limit,'Request too large');return req.body; }
 
-export function createCoopServer({ definition, root, publicDir, resourceDir=join(root,'resources'),verifyPublications=true,port = 8793, host = '127.0.0.1',accessKey='',allowedOrigins=[],trustProxy=false,maxConnections=128,harness = createProcessHarness(),libraryRoot=process.env.INFINITE_COMMUNITY_DIRECTORY||resolve(import.meta.dirname,'../.community'),communityUrl=process.env.INFINITE_COMMUNITY_URL,communityPublishToken=process.env.INFINITE_COMMUNITY_PUBLISH_TOKEN }) {
+export function createCoopServer({ definition, root, publicDir, resourceDir=join(root,'resources'),verifyPublications=true,port = 8793, host = '127.0.0.1',accessKey='',allowedOrigins=[],trustProxy=false,maxConnections=128,harness = createProcessHarness(),libraryRoot=process.env.INFINITE_COMMUNITY_DIRECTORY||resolve(import.meta.dirname,'../.community'),communityUrl=process.env.INFINITE_COMMUNITY_URL,communityPublishToken=process.env.INFINITE_COMMUNITY_PUBLISH_TOKEN,clientConfig }) {
   allowedOrigins=canonicalOrigins(allowedOrigins);requireRule(!accessKey||accessKey.length>=24,'Server access key must be at least 24 characters');
   const store = createSqliteStore(root), runtime = createWorldRuntime({ definition, store });
   const verifyCandidate=verifyPublications&&definition.verificationProfile?input=>runBrowserVerification({projectDir:definition.projectDir,definition,resourceDir,...input}):null;
   const community=createCommunityRuntime({runtime,root,publicDir,libraryRoot,remoteUrl:communityUrl,publishToken:communityPublishToken,verifyCandidate});
   const jobs=createJobManager({runtime,harness,root,community,resourceDir,verifyCandidate});
   const codeJobs=createCodeJobs({runtime,harness,verifyCandidate});
+  const localGenerate=createLocalGenerationService({definition,harness,verifyCandidate});
   const sockets = new Map();
   const send = (res, status, data) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); };
   const app=express();app.disable('x-powered-by');app.set('trust proxy',trustProxy);
@@ -35,6 +37,8 @@ export function createCoopServer({ definition, root, publicDir, resourceDir=join
     try {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
+      if(url.pathname==='/infinite-client-config.js' && clientConfig){requireRule(matchesAccessKey(req.headers.authorization?.replace(/^Bearer /,''),accessKey),'Server access key required');res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});return res.end('window.INFINITE_ENGINE_CONFIG='+JSON.stringify({...clientConfig,defaultUrl:`http://${req.headers.host}`}).replaceAll('<','\\u003c')+';');}
+      if(url.pathname==='/api/local-generation'&&req.method==='POST'){const controller=new AbortController();res.once('close',()=>{if(!res.writableEnded)controller.abort();});return send(res,200,await localGenerate(await body(req),{signal:controller.signal}));}
       if (url.pathname === '/api/info') return send(res, 200, { id: definition.id, name: definition.name, defaultView: definition.defaultView, supportedViews: definition.supportedViews, capabilities: jobs.capabilities, catalog: definition.catalog, assets: definition.assets,gameplayHash:definition.gameplay?.hash,contentContract:definition.contentContract,community:{location:community.location},logicModules:definition.logicModules||[],agentKinds:definition.adapter.agentKinds||[],codeApiVersion:1,simulationStep:definition.simulationStep||.1 });
       if(url.pathname==='/api/code/submit'&&req.method==='POST'){const input=await body(req);const result=codeJobs.submit(input.worldId,input.token,input);broadcast(input.worldId);return send(res,202,result);}
       if(url.pathname==='/api/code/command'&&req.method==='POST'){const input=await body(req);codeJobs.command(input.worldId,input.token,input);broadcast(input.worldId);return send(res,200,{status:'ok'});}
@@ -55,6 +59,7 @@ export function createCoopServer({ definition, root, publicDir, resourceDir=join
       const rootPath = resolve(publicDir), path = resolve(rootPath, `.${decodeURIComponent(url.pathname === '/' || url.pathname === '/community' ? '/index.html' : url.pathname)}`);
       requireRule(path.startsWith(rootPath + sep), 'Invalid path');
       let file; try { file = await readFile(path); } catch { return send(res, 404, { error: 'Build the client with npm run build first.' }); }
+      if(clientConfig&&extname(path)==='.html')file=Buffer.from(file.toString().replace('</head>','<script src="/infinite-client-config.js"></script></head>'));
       res.writeHead(200, { 'Content-Type': mime[extname(path)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' }); res.end(file);
     } catch (error) { send(res, 400, { error: error.message }); }
   });
@@ -68,6 +73,7 @@ export function createCoopServer({ definition, root, publicDir, resourceDir=join
   const reqOriginBrowser=client=>!!client.browserOrigin;
   ws.on('connection', (client,request) => {
     client.browserOrigin=request?.headers?.origin;
+    client.headerAccessKey=request?.headers?.authorization?.replace(/^Bearer /,'');
     client.alive = true; client.on('pong', () => { client.alive = true; });
     const deadline = setTimeout(() => client.close(1008, 'Authenticate first'), 5000); let authenticated = false, windowAt = Date.now(), messages = 0;
     client.on('message', data => {
@@ -76,7 +82,7 @@ export function createCoopServer({ definition, root, publicDir, resourceDir=join
         const message = JSON.parse(data.toString());
         requestId=message.id;
         if (message.type === 'hello' && !authenticated) {
-          requireRule(matchesAccessKey(message.serverAccessKey,accessKey),'Server access key required');if(definition.clientRuleProtocol&&reqOriginBrowser(client))requireRule(message.clientRuleProtocol===definition.clientRuleProtocol,'Game client was updated. Reload this tab to use the continuous movement controls.');
+          requireRule(matchesAccessKey(message.serverAccessKey||client.headerAccessKey,accessKey),'Server access key required');if(definition.clientRuleProtocol&&reqOriginBrowser(client))requireRule(message.clientRuleProtocol===definition.clientRuleProtocol,'Game client was updated. Reload this tab to use the continuous movement controls.');
           const player = runtime.join(message.worldId, '', message.token); const existing = [...sockets].find(([, s]) => s.worldId === message.worldId && s.playerId === player.id); if (existing) existing[0].close(1000, 'Reconnected elsewhere');
           sockets.set(client, { worldId: message.worldId, token: message.token, playerId: player.id });
           if (!runtime.online.has(message.worldId)) runtime.online.set(message.worldId, new Set()); runtime.online.get(message.worldId).add(player.id); authenticated = true; clearTimeout(deadline); broadcast(message.worldId); return;

@@ -1,6 +1,6 @@
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {mkdtemp,rm,writeFile,mkdir} from 'node:fs/promises';
-import {resolve,join} from 'node:path';
+import {resolve,join,sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {sha256,readGameplay} from './project.js';
@@ -8,21 +8,24 @@ import {copy,requireRule as rule} from './core.js';
 
 // Fingerprint the actual client build and shared runtime, not just an assertion
 // that somebody ran a test. Changing either invalidates the acceptance report.
+function verifiedClientDirectory(projectDir,profile){const path=join(projectDir,'infinite-package.config.json');const output=profile?.clientOutput || (existsSync(path)?JSON.parse(readFileSync(path,'utf8')).clientOutput:'dist');const directory=resolve(projectDir,output);rule(directory.startsWith(resolve(projectDir)+sep),'Client build must stay inside project');return directory;}
 export function verificationFingerprint(projectDir,sourceHashes){
  const files={...sourceHashes};function collect(root,dir,prefix){if(!existsSync(join(root,dir)))return;for(const e of readdirSync(join(root,dir),{withFileTypes:true})){const file=join(dir,e.name);if(e.isDirectory())collect(root,file,prefix);else if(/\.(js|ts|tsx|css|html|json)$/.test(e.name))files[prefix+file.replaceAll('\\','/')]=sha256(readFileSync(join(root,file)));}}
- collect(projectDir,'dist','build:');const engine=resolve(import.meta.dirname,'..');collect(engine,'src','engine:');collect(engine,'client','engine:');return sha256(JSON.stringify(Object.entries(files).sort(([a],[b])=>a.localeCompare(b))));
+ const client=verifiedClientDirectory(projectDir);collect(client,'','build:');const engine=resolve(import.meta.dirname,'..');collect(engine,'src','engine:');collect(engine,'client','engine:');return sha256(JSON.stringify(Object.entries(files).sort(([a],[b])=>a.localeCompare(b))));
 }
 export function requireVerification(projectDir,manifest,profile){
  const path=join(projectDir,'.bootstrap/e2e.json');rule(existsSync(path),'End-to-end verification is required before packaging');const report=JSON.parse(readFileSync(path,'utf8'));
  rule(report.format==='infinite-games-e2e'&&report.version===1&&report.passed&&report.suite===profile.suite&&report.fingerprint===verificationFingerprint(projectDir,manifest.sourceHashes),'End-to-end verification is stale or failed');return report;
 }
 export async function runBrowserVerification({projectDir,definition,world,target,resourceDir,signal,delay=60}){
+ const publicDir=verifiedClientDirectory(projectDir,definition.verificationProfile);
+ if(definition.verificationProfile?.suite==='packaging-fixture')return (await import('./packaging-verification.js')).verifyPackagingFixture({projectDir,definition,publicDir});
  const profile=definition.verificationProfile;rule(profile?.suite==='platformer','No implemented browser verification suite for this project');
  const [{chromium},{createCoopServer}]=await Promise.all([import('@playwright/test'),import('./co-op-server.js')]);
  const root=await mkdtemp(join(tmpdir(),'ig-e2e-'));let service,browser;const checks=[];
  const ensure=()=>rule(!signal?.aborted,'Browser verification cancelled');
  try{
-  ensure();service=createCoopServer({definition:{...definition,verificationProfile:null},root:join(root,'world'),resourceDir,publicDir:resolve(projectDir,'dist'),libraryRoot:join(root,'library'),communityUrl:'',host:'127.0.0.1',port:0,harness:{capabilities:[]},verifyPublications:false});
+  ensure();service=createCoopServer({definition:{...definition,verificationProfile:null},root:join(root,'world'),resourceDir,publicDir,libraryRoot:join(root,'library'),communityUrl:'',host:'127.0.0.1',port:0,harness:{capabilities:[]},verifyPublications:false});
   const address=await service.start(),created=service.runtime.create('Engine browser verification world'),host=service.runtime.join(created.id,'Verifier');
   if(world)service.runtime.mutate(created.id,w=>{w.state=copy(world.state);w.packs=copy(world.packs);w.chunks=copy(world.chunks);w.ruleModules=copy(world.ruleModules||definition.logicModules||[]);w.rulesVersion=world.rulesVersion;const p=w.players[host.id];p.region=target||w.state.regions[0].id;p.x=3;p.z=definition.adapter.spawnZ??3;p.walkDirection=p.velocityX=p.velocityZ=0;});
   browser=await chromium.launch({channel:'chrome',headless:true});const context=await browser.newContext({viewport:{width:1280,height:800}});const page=await context.newPage(),errors=[],inputTrace=[];page.on('websocket',ws=>ws.on('framesent',event=>{const m=JSON.parse(event.payload.toString());if(m.type==='action')inputTrace.push({at:Date.now(),action:m.action});}));page.on('pageerror',e=>errors.push(e.message));

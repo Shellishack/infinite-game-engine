@@ -1,0 +1,58 @@
+name: Packaging fixture
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['src/**', 'client/**', 'templates/packaging/**', 'test/fixtures/packaging/**', '.github/workflows/packaging.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx playwright install chromium
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: npm install --no-audit --no-fund
+        working-directory: test/fixtures/packaging
+      - run: node ../../../bin/infinite-games.mjs package init --target electron
+        working-directory: test/fixtures/packaging
+      - if: runner.os != 'Linux'
+        run: node ../../../bin/infinite-games.mjs package build --target electron --profile release
+        working-directory: test/fixtures/packaging
+      - if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum node ../../../bin/infinite-games.mjs package build --target electron --profile release
+        working-directory: test/fixtures/packaging
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          path: test/fixtures/packaging/release/electron/
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-audit --no-fund
+        working-directory: test/fixtures/packaging
+      - run: node ../../../bin/infinite-games.mjs package init --target android
+        working-directory: test/fixtures/packaging
+      - run: node ../../../bin/infinite-games.mjs package build --target android --profile release
+        working-directory: test/fixtures/packaging
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: test/fixtures/packaging/release/android/
