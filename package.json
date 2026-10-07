@@ -35,7 +35,8 @@
     "./verification": "./src/verification.js",
     "./server/runtime": "./src/server-runtime.js",
     "./client/connection": "./client/connection.ts",
-    "./client/connection-settings": "./client/connection-settings.tsx"
+    "./client/connection-settings": "./client/connection-settings.tsx",
+    "./client/controls": "./client/controls.js"
   },
   "engines": {
     "node": ">=22.13"

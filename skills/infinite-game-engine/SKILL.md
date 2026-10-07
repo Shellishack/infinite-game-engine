@@ -19,3 +19,7 @@ The game's root `gameplay.md` is its designer-owned core gameplay contract. Engi
 This project is a local package at `../engine`. For development, install each game project separately with its declared `file:../engine` dependency.
 
 Use [Playtest](../infinite-game-playtest/SKILL.md) to verify playable iterations through actual controls and screenshot review. [Independent Game Review](../infinite-game-review/SKILL.md) dispatches a separate [Game Critics](../game-critics/SKILL.md) specialist; its evidence-based verdict feeds the next development cycle without replacing mechanical acceptance.
+
+## Shared game controls
+
+Follow [Game Controls](../../docs/GAME-CONTROLS.md) for every authored or changed control system. Plan keyboard/mouse and touchscreen equivalents for every gameplay action in the game-owned `gameplay.md`; gamepad support is optional. Reuse `@infinite-games/engine/client/controls` presets and input helpers where appropriate, or implement custom adapters under the same semantic-action, simultaneous-pointer, focus/cancellation and server-authority contract. Include touch layouts in approved visual references before production UI implementation. Verify both input modes and disclose emulation versus real-device evidence; shared helper tests do not verify a game integration.

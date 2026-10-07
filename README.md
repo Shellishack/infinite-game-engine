@@ -37,3 +37,6 @@ The engine is now an npm-installable Node/Express server. Run `infinite-games se
 
 The engine includes a persistent Node.js chunk library and shared bootstrap with harness generation, refinement, approved revision loading, developer forks and conflict-aware merges, plus validated player story graphs. See [shared chunk library](docs/SHARED-CHUNK-LIBRARY.md) and [chunk authoring](docs/CHUNK-AUTHORING.md) for usage and current limits.
 
+## Game controls
+
+[Game Controls](docs/GAME-CONTROLS.md) defines keyboard/mouse and touchscreen parity, optional gamepads, custom-control guidelines and verification. Import held-action state, keyboard/pointer bindings, joystick math and gameplay presets from `@infinite-games/engine/client/controls`. Games own visual layouts and semantic action dispatch; existing clients are not automatically migrated. Engine, editor, UI and playtest skills follow this guide.

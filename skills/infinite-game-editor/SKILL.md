@@ -28,3 +28,7 @@ Use the server-first starting point: the game is a website client of the npm-ins
 For terrain-based games, define canonical geometry, traversal, resource concealment/excavation and return routes before generating presentation assets. Read [terrain guidelines](../../docs/TERRAIN-GENERATION.md). Avoid treating flat resource piles or generated pixels as a terrain system.
 
 After playable changes, use [Playtest](../infinite-game-playtest/SKILL.md) for goal-based client coverage and [Independent Game Review](../infinite-game-review/SKILL.md) to dispatch a separate reviewer that loads [Game Critics](../game-critics/SKILL.md). Preserve raw evidence, independent criticism and developer triage separately; implement accepted findings only within the user's authorized scope.
+
+## Shared game controls
+
+Follow [Game Controls](../../docs/GAME-CONTROLS.md) for every authored or changed control system. Plan keyboard/mouse and touchscreen equivalents for every gameplay action in the game-owned `gameplay.md`; gamepad support is optional. Reuse `@infinite-games/engine/client/controls` presets and input helpers where appropriate, or implement custom adapters under the same semantic-action, simultaneous-pointer, focus/cancellation and server-authority contract. Include touch layouts in approved visual references before production UI implementation. Verify both input modes and disclose emulation versus real-device evidence; shared helper tests do not verify a game integration.
