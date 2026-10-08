@@ -11,7 +11,7 @@ import {createMemoryWorldStore} from './local-store.js';
 import {publishLocalContent,LOCAL_CONTENT_FORMAT} from './local-generation.js';
 
 export const PACKAGING_TEMPLATE_VERSION = 1;
-export const PACKAGING_TOOLS = Object.freeze({capacitor:'8.5.2', forge:'8.0.1', electron:'44.6.0', esbuild:'0.28.2'});
+export const PACKAGING_TOOLS = Object.freeze({capacitor:'8.5.2', forge:'8.0.1', electron:'44.6.0', esbuild:'0.28.2',appBuilder:'26.15.3'});
 const engineRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const configName = 'infinite-package.config.json';
 const rule = (ok, message) => {if(!ok) throw new Error(message);};
@@ -74,7 +74,7 @@ export async function readPackagingConfig(projectDir) {
 async function nativePackage(root, target, config) {
   const directory = inside(root, `.infinite-native/${target}`); await mkdir(directory,{recursive:true});
   const tools = target === 'android' ? {'@capacitor/core':PACKAGING_TOOLS.capacitor,'@capacitor/android':PACKAGING_TOOLS.capacitor,'@capacitor/cli':PACKAGING_TOOLS.capacitor, esbuild:PACKAGING_TOOLS.esbuild} :
-    {'@electron-forge/cli':PACKAGING_TOOLS.forge,'@electron-forge/maker-squirrel':PACKAGING_TOOLS.forge,'@electron-forge/maker-dmg':PACKAGING_TOOLS.forge,'@electron-forge/maker-deb':PACKAGING_TOOLS.forge,'@electron-forge/maker-rpm':PACKAGING_TOOLS.forge,electron:PACKAGING_TOOLS.electron,esbuild:PACKAGING_TOOLS.esbuild};
+    {'@electron-forge/cli':PACKAGING_TOOLS.forge,'@electron-forge/maker-base':PACKAGING_TOOLS.forge,'@electron-forge/maker-squirrel':PACKAGING_TOOLS.forge,'@electron-forge/maker-dmg':PACKAGING_TOOLS.forge,'@electron-forge/maker-deb':PACKAGING_TOOLS.forge,'@electron-forge/maker-rpm':PACKAGING_TOOLS.forge,'app-builder-lib':PACKAGING_TOOLS.appBuilder,electron:PACKAGING_TOOLS.electron,esbuild:PACKAGING_TOOLS.esbuild};
   const path = join(directory,'package.json');
   if(!existsSync(path)) await writeJson(path,{name:config.appId.replaceAll('.','-'),productName:config.name,version:config.appVersion,description:config.name,author:config.author || 'Game developer',private:true,type:'module',main:'main.cjs',...(target==='electron'?{dependencies:{'@playwright/test':'1.56.1'}}:{}),devDependencies:tools});
   return directory;
@@ -99,13 +99,37 @@ export async function initializePackaging({projectDir = process.cwd(), target, i
       if(file === 'capacitor.config.json') await writeJson(destination,{appId:config.appId, appName:config.name, webDir:'www', android:{allowMixedContent:false}});
       else await copyFile(join(engineRoot,'templates/packaging/electron',file),destination);
     }
-    await writeJson(metadataPath,{version:PACKAGING_TEMPLATE_VERSION,target});
+    if(target==='electron')await copyFile(join(engineRoot,'templates/packaging/windows/atlas-maker.cjs'),join(directory,'atlas-maker.cjs'));
+    await writeJson(metadataPath,{version:PACKAGING_TEMPLATE_VERSION,target,...(target==='electron'?{windowsInstaller:'infinity-atlas-v1'}:{})});
   }
   if(install) {
     await npm(['install','--no-audit','--no-fund'],{cwd:directory});
     if(target === 'android' && !existsSync(join(directory,'android'))) {await mkdir(join(directory,'www'),{recursive:true});await writeFile(join(directory,'www/index.html'),'<!doctype html><title>Build required</title>');await run(process.execPath,[join(directory,'node_modules/@capacitor/cli/bin/capacitor'),'add','android'],{cwd:directory});}
   }
   return {configPath:join(root,configName),nativeDirectory:directory,templateVersion:PACKAGING_TEMPLATE_VERSION,installed:install};
+}
+
+/** Explicit migration; preserve developer additions and change only the recognized default maker. */
+export async function upgradeWindowsInstaller({projectDir=process.cwd(),install=true}={}){
+  const root=resolve(projectDir),directory=join(root,'.infinite-native/electron');
+  await readPackagingConfig(root);const metadata=await json(join(directory,'template.json'));
+  rule(metadata.version===PACKAGING_TEMPLATE_VERSION,'Native wrapper template is incompatible');
+  const mainPath=join(directory,'main.cjs'),forgePath=join(directory,'forge.config.cjs');
+  let main=await readFile(mainPath,'utf8'),forge=await readFile(forgePath,'utf8');
+  if(!main.includes("process.argv.includes('--infinite-setup')"))main=`if(process.argv.includes('--infinite-setup')){require('./installer-main.cjs').startInstaller().catch(error=>{const {app,dialog}=require('electron');app.whenReady().then(()=>{dialog.showErrorBox('Setup could not start',error.message);app.quit();});});}else{\n${main}\n}\n`;
+  if(!forge.includes('new AtlasMaker(')){
+    const lines=forge.split(/\r?\n/),at=lines.findIndex(line=>line.includes("name:'@electron-forge/maker-squirrel'")&&line.includes("platforms:['win32']"));
+    rule(at>=0,'Custom Windows maker detected. Update forge.config.cjs to AtlasMaker manually; developer configuration was not overwritten.');
+    lines[at]="    new AtlasMaker({},['win32']),";forge="const {AtlasMaker}=require('./atlas-maker.cjs');\n"+lines.join('\n');
+  }
+  if(!forge.includes('windows-builder'))forge=forge.replace('ignore:[','ignore:[/^\\/windows-builder\\.cjs$/,/^\\/atlas-maker\\.cjs$/,/^\\/atlas-installer\\.nsi$/,');
+  if(!forge.includes('windows-ui/assets/atlas.ico'))forge=forge.replace('packagerConfig:{','packagerConfig:{...(process.platform===\'win32\'?{icon:path.join(__dirname,\'windows-ui/assets/atlas.ico\')}:{ }),');
+  if(!forge.includes('windowsSign:'))forge=forge.replace('packagerConfig:{',"packagerConfig:{...(process.env.INFINITE_WINDOWS_CERTIFICATE?{windowsSign:{certificateFile:process.env.INFINITE_WINDOWS_CERTIFICATE,certificatePassword:process.env.INFINITE_WINDOWS_CERTIFICATE_PASSWORD}}:{}),");
+  await writeFile(mainPath,main);await writeFile(forgePath,forge);await copyFile(join(engineRoot,'templates/packaging/windows/atlas-maker.cjs'),join(directory,'atlas-maker.cjs'));
+  const path=join(directory,'package.json'),pkg=await json(path);pkg.devDependencies['app-builder-lib']=PACKAGING_TOOLS.appBuilder;pkg.devDependencies['@electron-forge/maker-base']=PACKAGING_TOOLS.forge;await writeJson(path,pkg);
+  metadata.windowsInstaller='infinity-atlas-v1';await writeJson(join(directory,'template.json'),metadata);
+  if(install)await npm(['install','--no-audit','--no-fund'],{cwd:directory});
+  return {target:'electron',windowsInstaller:metadata.windowsInstaller,nativeDirectory:directory};
 }
 export async function checkPackagingEnvironment({projectDir = process.cwd(),target} = {}) {
   rule(['android','electron'].includes(target), 'Target must be android or electron');
@@ -205,6 +229,12 @@ async function preparePayload(root, config, destination, target) {
     }
   }
   if(target==='electron') {
+    await copyTree(join(engineRoot,'templates/packaging/windows'),join(packaging,'windows-ui'));
+    await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/installer-main.ts')],outfile:join(packaging,'installer-main.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,external:['electron','original-fs'],logLevel:'warning'});
+    await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/installer-preload.ts')],outfile:join(packaging,'installer-preload.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,external:['electron'],logLevel:'warning'});
+    await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/installer-renderer.ts')],outfile:join(packaging,'windows-ui/installer-renderer.js'),bundle:true,platform:'browser',format:'iife',target:'es2022',nodePaths,logLevel:'warning'});
+    await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/build-installer.ts')],outfile:join(packaging,'windows-builder.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,external:['app-builder-lib/*'],logLevel:'warning'});
+    await run(process.execPath,[join(packaging,'windows-builder.cjs'),'--icon'],{cwd:packaging});
     await esbuild.build({entryPoints:[join(root,config.rulesEntry)],outfile:join(destination,'rules.bundle.mjs'),bundle:true,platform:'node',format:'esm',target:'node22',nodePaths,logLevel:'warning'});
     await esbuild.build({entryPoints:[join(packaging,'server.mjs')],outfile:join(packaging,'server.bundle.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,alias:{'@infinite-games/engine/packaged-server':join(engineRoot,'src/packaged-server.js')},external:['electron','@playwright/test'],define:{'import.meta.dirname':'__dirname'},logLevel:'warning'});
     const staged=await collectPackageFiles(destination,await readdir(destination));
@@ -249,9 +279,10 @@ export async function buildPackage({projectDir=process.cwd(),target,profile='rel
     if(target==='android') {const www=join(directory,'www');if(existsSync(www))await rm(www,{recursive:true,force:true});await copyTree(inside(root,config.clientOutput),www);}
     const prepared=await preparePayload(root,config,join(directory,'payload'),target);report.contentFingerprint=prepared.fingerprint;report.verification.acceptance=prepared.manifest.endToEnd;
     const nativePkg=await json(join(directory,'package.json'));nativePkg.version=config.appVersion;nativePkg.productName=config.name;await writeJson(join(directory,'package.json'),nativePkg);
-    await writeJson(join(directory,'runtime-config.json'),{appId:config.appId,name:config.name,clientOutput:config.clientOutput,icons:config.icons,engineEndpoint:config.engineEndpoint,electron:config.electron || {}});
+    await writeJson(join(directory,'runtime-config.json'),{appId:config.appId,name:config.name,appVersion:config.appVersion,clientOutput:config.clientOutput,icons:config.icons,engineEndpoint:config.engineEndpoint,electron:config.electron || {}});
     await mkdir(output,{recursive:true});
     if(target==='electron') {
+      if(process.platform==='win32')rule((await json(join(directory,'template.json'))).windowsInstaller==='infinity-atlas-v1','Run infinite-games package upgrade --target electron to replace the legacy Squirrel installer');
       rule(!config.electron?.platform || config.electron.platform===process.platform,'Build desktop artifacts on the matching operating system');
       await run(process.execPath,[join(directory,'node_modules/@electron-forge/cli/dist/electron-forge.js'),'make','--arch',arch],{cwd:directory});
       if(prepared.manifest.gameId==='packaging-fixture') {
@@ -272,7 +303,7 @@ export async function buildPackage({projectDir=process.cwd(),target,profile='rel
         const identity=await run('codesign',['--display','--verbose=4',application],{capture:true});report.signing={status:'signed',identityFingerprint:hash(identity.split('\n').filter(line=>/^(Authority|TeamIdentifier)=/.test(line)).join('\n')),notarization:process.env.INFINITE_APPLE_ID?'configured':'not-configured'};
       }
       const artifacts=await collectPackageFiles(directory,['out/make']);
-      for(const [path,file] of artifacts) {if(!/\.(exe|nupkg|dmg|deb|rpm|zip)$/.test(path)&&basename(path)!=='RELEASES')continue;const out=join(output,report.signing.status==='unsigned'?'unsigned':'artifacts',relative('out/make',path));await mkdir(dirname(out),{recursive:true});await copyFile(file,out);report.artifacts.push({path:out,sha256:hash(await readFile(out))});}
+      for(const [path,file] of artifacts) {if(process.platform==='win32'&&!path.startsWith('out/make/infinity-atlas/'))continue;if(!/\.(exe|nupkg|dmg|deb|rpm|zip)$/.test(path)&&basename(path)!=='RELEASES')continue;const out=join(output,report.signing.status==='unsigned'?'unsigned':'artifacts',relative('out/make',path));await mkdir(dirname(out),{recursive:true});await copyFile(file,out);report.artifacts.push({path:out,sha256:hash(await readFile(out))});}
       report.verification.nativeSmoke??='not-run';
     } else {
       const capConfig=await json(join(directory,'capacitor.config.json'));rule(!capConfig.server?.url,'Remote application URLs cannot provide offline play');capConfig.appId=config.appId;capConfig.appName=config.name;await writeJson(join(directory,'capacitor.config.json'),capConfig);

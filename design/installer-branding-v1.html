@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinite Games Engine — installer design study v1</title>
+<style>
+:root{color-scheme:dark;--bg:#090d10;--surface:#0e1519;--mint:#9bf7d5;--text:#eff4f1;--muted:#8b999e}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171d22;display:grid;place-content:center;font-family:"Segoe UI",Arial,sans-serif;color:var(--text);padding:32px}
+.study{width:640px;max-width:calc(100vw - 40px)}.caption{margin:0 0 16px;color:#acb7bc;font:12px/1.5 Consolas,monospace;display:flex;justify-content:space-between;gap:20px}
+.installer{position:relative;overflow:hidden;min-height:360px;background:var(--bg);border:1px solid #29353a;box-shadow:0 24px 80px #0005;padding:30px 36px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.5px;font-weight:600}.brand svg{width:29px;height:23px}.brand span span{font-weight:400;color:#c2cbcb}
+.body{display:flex;align-items:center;gap:28px;padding:38px 0 36px}.identity{width:168px;height:126px;flex-shrink:0}.identity path{stroke:var(--mint);stroke-width:9;fill:none;stroke-linecap:round}.identity .echo{stroke-width:1;opacity:.15}
+h1{margin:0;font-size:34px;line-height:1.14;font-weight:600;letter-spacing:-1.2px}.description{margin:13px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:13px}.status span:first-child{display:flex;align-items:center;gap:9px}.dot{width:6px;height:6px;border-radius:50%;background:var(--mint)}.status small{color:var(--muted);font-size:11px}
+.track{height:3px;background:#21332f;margin-top:15px;position:relative;overflow:hidden}.track:after{content:"";display:block;width:25%;height:100%;background:var(--mint);margin-left:29%}
+.note{font:11px/1.6 Consolas,monospace;color:#87979e;margin-top:17px;max-width:600px}
+@media(max-width:540px){.installer{padding:26px}.body{gap:18px}.identity{width:110px;height:100px}h1{font-size:27px}.description{font-size:12px}.status small{display:none}}
+</style>
+</head>
+<body>
+<main class="study">
+  <p class="caption"><span>Installer design study</span><span>Revision 1</span></p>
+  <section class="installer" aria-label="Proposed branded installation splash">
+    <div class="brand"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M32 22C22 2 4 2 4 22s18 20 28 0 28-20 28 0-18 20-28 0Z" fill="none" stroke="#9bf7d5" stroke-width="5"/></svg><span>infinite<span>games</span></span></div>
+    <div class="body">
+      <svg class="identity" viewBox="0 0 168 126" aria-hidden="true"><path class="echo" d="M84 63C61 17 10 17 10 63s51 46 74 0 74-46 74 0-51 46-74 0Z"/><path d="M84 63C63 23 20 23 20 63s43 40 64 0 64-40 64 0-43 40-64 0Z"/></svg>
+      <div><h1>Infinite Games<br>Engine</h1><p class="description">Your next world starts here.</p></div>
+    </div>
+    <div class="status"><span><i class="dot" aria-hidden="true"></i>Installing…</span><small>This window closes when setup finishes.</small></div>
+    <div class="track" role="progressbar" aria-label="Installation in progress"></div>
+  </section>
+  <p class="note">Static design preview. The moving segment will indicate activity, not a percentage. Packaged games may substitute their own product name beneath the shared engine branding.</p>
+</main>
+</body>
+</html>

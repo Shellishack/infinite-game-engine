@@ -26,7 +26,8 @@ export async function verifyElectronFixture({executablePath,args=[]}) {
         if(!prefs.sandbox||prefs.nodeIntegration||!prefs.contextIsolation)throw Error('Renderer isolation changed');
         if(await page.evaluate(()=>!!window.INFINITE_ENGINE_CONFIG?.accessKey))throw Error('Loopback key leaked into renderer configuration');
         if(errors.length)throw Error(errors.join('\n'));
-      }finally{await application.close();}
+      }catch(error){const page=application.windows()[0];const state=await page?.evaluate(()=>({url:location.href,loaded:!!window.fixture,connected:window.fixture?.connected,error:window.fixture?.error,world:!!window.fixture?.world,ore:window.fixture?.player?.inventory?.ore})).catch(()=>null);throw Error(error.message+'; native fixture state: '+JSON.stringify(state));}
+      finally{await application.close();}
     }
     return {passed:true,checks:['bundled utility-process engine','native Babylon rendering','authoritative action','restart save/session recovery','renderer isolation','main-process access key',...(process.platform==='win32'?['launch with no Node on PATH']:[])],completedAt:new Date().toISOString()};
   }finally{await rm(data,{recursive:true,force:true});}

@@ -4,7 +4,7 @@ import {mkdtemp,writeFile,readFile,mkdir,rm,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
-import {initializePackaging,collectPackageFiles,readPackagingConfig,checkPackagingEnvironment,validateBundledResources} from '../src/packaging.js';
+import {initializePackaging,collectPackageFiles,readPackagingConfig,checkPackagingEnvironment,validateBundledResources,upgradeWindowsInstaller} from '../src/packaging.js';
 import {verificationFingerprint} from '../src/verification.js';
 async function project(){const root=await mkdtemp(join(tmpdir(),'ig-package-'));await writeFile(join(root,'package.json'),JSON.stringify({name:'packaging-test',version:'1.2.3'}));return root;}
 test('missing or corrupt bootstrap media cannot become an offline release',async()=>{
@@ -37,4 +37,7 @@ test('package collection rejects private paths, traversal and symlinks',async()=
     await assert.rejects(collectPackageFiles(root,['linked']),/symlink/);
     await assert.rejects(collectPackageFiles(root,['linked/sprite.png']),/symlink/);
   }finally{await rm(root,{recursive:true,force:true});}
+});
+test('Atlas upgrade adds the new maker without removing native developer additions',async()=>{
+  const root=await project();try{await initializePackaging({projectDir:root,target:'electron',install:false});const file=join(root,'.infinite-native/electron/main.cjs');await writeFile(file,(await readFile(file,'utf8'))+'\n// game-owned addition\n');await upgradeWindowsInstaller({projectDir:root,install:false});assert.match(await readFile(file,'utf8'),/game-owned addition/);assert.match(await readFile(join(root,'.infinite-native/electron/forge.config.cjs'),'utf8'),/AtlasMaker/);}finally{await rm(root,{recursive:true,force:true});}
 });

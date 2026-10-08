@@ -56,7 +56,26 @@ npx infinite-games package signing-export --destination /private/backups/my-game
 
 The backup contains secrets. Restore both `release.jks` and `credentials.json`; reuse the same application identity. APKs are aligned and signature/package/version/offline entry verified. `--verify-install` performs `adb install -r` on a connected device; use a single selected device. AABs are signed and signature-checked but need bundle/device or store testing before installation can be claimed. Build/signing does not confer store approval.
 
-Electron Forge produces Squirrel EXE on Windows, DMG on macOS, and DEB/RPM on Linux, on matching hosts. Linux needs `dpkg` and `rpmbuild`; macOS needs Xcode tools. See [Electron distribution](https://www.electronjs.org/docs/latest/tutorial/distribution-overview).
+Electron Forge produces an Infinity Atlas Setup EXE on Windows, DMG on macOS, and DEB/RPM on Linux, on matching hosts. Windows uses a checksummed NSIS 3.12 delivery package and an isolated Electron setup UI; it no longer uses the default Squirrel animation. Linux needs `dpkg` and `rpmbuild`; macOS needs Xcode tools. See [Electron distribution](https://www.electronjs.org/docs/latest/tutorial/distribution-overview).
+
+### Infinity Atlas Windows setup
+
+The approved E artwork is an installer background, with separate live controls. First run asks for an installation folder and shortcut choices; nothing is installed until **Install** is selected. Later launches of the same Setup executable show **Repair** and **Uninstall**, even when an installed executable is missing. Repair verifies the original payload and restores files/shortcuts. Uninstall asks for native confirmation, removes only recorded program files/shortcuts, and retains saved worlds/settings and unexpected user files. Setup blocks unsafe roots, links/junctions, overwriting unowned nonempty folders, downgrades, and changes while the application is running. Progress counts actual checked/copied/removed files.
+
+Installations are per-user. Ownership is recorded in the chosen app folder and under `%LOCALAPPDATA%/InfiniteGames/Installers/<appId>/`. Windows Installed Apps receives uninstall/modify commands pointing to a cached original Setup executable. Saved worlds remain in the runtime's unchanged app-ID profile. The NSIS launcher first decompresses into a temporary directory, then shows the Atlas UI; it requires no separate Electron or Node installation. A missing ownership marker in an existing nonempty folder stops destructive maintenance; restore that marker or migrate explicitly rather than claiming the folder is safe to delete.
+
+Install, repair and uninstall progress retain the Atlas artwork and use a traced infinity motif, stage rail, current file and completion seal. The central percentage is explicitly **current phase**, based on measured checked/copied/removed files or completed setup steps; it is not a time estimate or an invented overall percentage. Waiting for confirmation and rollback have no numerical percentage. Finalization reports shortcut/registration work, and the success state appears only after the operation promise completes. Reduced-motion settings disable the trace transition.
+
+New initialized Electron wrappers use Atlas by default. Existing default Squirrel wrappers require an explicit migration, which preserves other developer additions:
+
+```sh
+npx infinite-games package upgrade --target electron
+npx infinite-games package build --target electron --profile release
+```
+
+Custom maker configurations are not silently overwritten. The upgrade command reports when their maker needs manual integration. Atlas detects the previous default Squirrel installation and asks before replacing it; the app-ID save directory remains intact. Generated artifacts have a distinctive `Infinity-Atlas-Setup.exe` name. Older Squirrel installers are not transformed; use the newly built artifact.
+
+`npm run test:installer` exercises file ownership, repair, cancellation/confirmation, rollback, save preservation and unsafe paths. `node --experimental-strip-types scripts/check-atlas-installer.ts` checks the packaged fixture's real setup UI in an isolated per-user test root and test registry key. The QA driver simulates responses to native confirmation dialogs and records that limitation; it never uninstalls a real game. Reusable TypeScript source and original background artwork are shipped under `templates/packaging/windows/`.
 
 Windows signing: `INFINITE_WINDOWS_CERTIFICATE` (private PFX path) and `INFINITE_WINDOWS_CERTIFICATE_PASSWORD`. Apple signing: `INFINITE_APPLE_SIGN_IDENTITY`; notarization additionally uses `INFINITE_APPLE_ID`, `INFINITE_APPLE_PASSWORD`, and `INFINITE_APPLE_TEAM`. Keep them outside tracked files. Missing credentials produce labeled unsigned desktop artifacts; their report never calls them trusted signed releases.
 

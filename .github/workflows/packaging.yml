@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm ci
+      - if: runner.os == 'Windows'
+        run: npm run test:installer
       - run: npx playwright install chromium
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y rpm
@@ -30,6 +32,10 @@ jobs:
       - if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum node ../../../bin/infinite-games.mjs package build --target electron --profile release
         working-directory: test/fixtures/packaging
+      - if: runner.os == 'Windows'
+        run: node --experimental-strip-types scripts/check-atlas-launcher.ts
+      - if: runner.os == 'Windows'
+        run: node --experimental-strip-types scripts/check-atlas-installer.ts
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ runner.os }}

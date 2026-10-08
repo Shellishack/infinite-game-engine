@@ -51,6 +51,7 @@
   "scripts": {
     "community": "node scripts/community-server.mjs",
     "test": "node --test test/*.test.js",
+    "test:installer": "node --experimental-strip-types --test test/windows-installer.test.ts",
     "test:browser": "node scripts/gameplay-check.mjs",
     "test:website": "node scripts/check-website.mjs",
     "test:code": "node scripts/check-code-runtime.mjs",

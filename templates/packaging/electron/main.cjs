@@ -1,3 +1,6 @@
+if(process.argv.includes('--infinite-setup')){
+  require('./installer-main.cjs').startInstaller().catch(error=>{const {app,dialog}=require('electron');app.whenReady().then(()=>{dialog.showErrorBox('Setup could not start',error.message);app.quit();});});
+}else{
 const {app, BrowserWindow, utilityProcess, protocol, net, dialog} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -45,3 +48,4 @@ app.on('before-quit',event=>{
   server.once('exit',()=>{clearTimeout(timeout);stopped=true;app.quit();});
 });
 app.on('window-all-closed',()=>app.quit());
+}
