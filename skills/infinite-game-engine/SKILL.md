@@ -5,6 +5,8 @@ description: Guide a Codex-compatible harness to run or extend games using the I
 
 # Infinite Game Engine
 
+For game-design or substantial feature specifications, use [Game Design and Development Planning](../infinite-game-plan/SKILL.md), then integrate game-owned rules into `gameplay.md`. It connects concrete story beats, exact catalogs/mechanics, player interactions and acceptance rather than supplying only an implementation roadmap.
+
 Use this skill when setting up a compatible game or adding its generation adapter. Read the game's own skill for its schema and rules.
 
 The game's root `gameplay.md` is its designer-owned core gameplay contract. Engine authoring, runtime and community tools live in `engine/skills/`, separate from game-owned generation skills. Use `infinite-game-editor` to author/bootstrap a compiled game package, `infinite-game-runtime` for bounded live preparation, and `infinite-game-community` to reuse or share chunk packages. Community content is a third source alongside bootstrap content and live harness output.

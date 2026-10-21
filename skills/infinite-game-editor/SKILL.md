@@ -5,6 +5,8 @@ description: Create or edit an Infinite Games game project from a designer promp
 
 # Infinite Games editor skill
 
+For a detailed new-game or feature plan, use [Game Design and Development Planning](../infinite-game-plan/SKILL.md). Write the playable story, exact mechanics, catalogs, interaction and persistence rules before the engineering task list.
+
 The skills replace a traditional editor. The deliverable is an independent game project and compiled playable runtime, not a dashboard, concept page or image mockup.
 
 Write `gameplay.md` in the game project root before implementing mechanics. Record the designer's core gameplay, player goals, controls, progression, common modules, runtime-generation capabilities and constraints. Keep this design document separate from engine skills.
