@@ -15,6 +15,8 @@
     "./chunks": "./src/chunk-library.js",
     "./chunk-versions": "./src/chunk-versions.js",
     "./chunk-sharing": "./src/chunk-sharing.js",
+    "./player-chunks": "./src/player-chunks.js",
+    "./composition": "./src/composition.js",
     "./engine-bootstrap": "./src/engine-bootstrap.js",
     ".": "./src/index.js",
     "./core": "./src/core.js",
@@ -26,8 +28,12 @@
     "./contracts": "./src/contracts.ts",
     "./client/types": "./client/types.ts",
     "./client/session": "./client/session.tsx",
-    "./client/phaser": "./client/phaser.ts",
     "./client/babylon": "./client/babylon.ts",
+    "./client/react": "./client/game-client.tsx",
+    "./client/ui": "./client/ui/game-home-screen.tsx",
+    "./client/home-screen": "./client/ui/game-home-screen.tsx",
+    "./attribution": "./src/engine-attribution.js",
+    "./client/scene": "./client/babylon-scene.ts",
     "./client/resources": "./client/resources.ts",
     "./client/sprite-world": "./client/sprite-world.tsx",
     "./client/three-world": "./client/three-world.tsx",
@@ -43,7 +49,9 @@
     "./server/runtime": "./src/server-runtime.js",
     "./client/connection": "./client/connection.ts",
     "./client/connection-settings": "./client/connection-settings.tsx",
-    "./client/controls": "./client/controls.js"
+    "./client/renderer": "./client/renderer.ts",
+    "./client/controls": "./client/controls.js",
+    "./proximity-generation": "./src/proximity-generation.ts"
   },
   "engines": {
     "node": ">=22.13"
@@ -67,7 +75,6 @@
     "express": "5.1.0",
     "express-rate-limit": "8.7.0",
     "helmet": "8.1.0",
-    "phaser": "^3.90.0",
     "pngjs": "^7.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -93,6 +100,7 @@
     "scripts",
     "skills",
     "docs",
+    "design/game-home-screen-v1.html",
     "community",
     "README.md"
   ]

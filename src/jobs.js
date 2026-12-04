@@ -4,7 +4,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { copy, requireRule, starterPack, log, connectPreparedRegion } from './core.js';
+import { copy, requireRule, starterPack, contentResourcePack, log, connectPreparedRegion } from './core.js';
 import { createHarness } from './harness.js';
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -86,7 +86,7 @@ export function createJobManager({ runtime, harness, root,community,resourceDir=
           resources.push({ id: parsed.hash, slot, layout:resource.layout,crop:resource.crop, role: resource.role, format: parsed.format, hash: parsed.hash, bytes: parsed.bytes.length, views: resource.views, frames: resource.frames, rig: resource.rig, url: `/resources/${parsed.hash}.${parsed.format}` });
         }
         pack = { ...starterPack(job.context.style), id: jobId, revision: Date.now(), resources, palette: result.palette, provenance: { source: 'harness', license: result.license } };
-      } else definition.adapter.validate(result, store.load(id));
+      } else {definition.adapter.validate(result,store.load(id));if(!pack&&definition.adapter.contentResources)pack=contentResourcePack(definition,result,starterPack(job.context.style));}
       let verification;
       if(verifyCandidate){const candidate=copy(store.load(id));if(job.kind==='assets'){candidate.packs[pack.id]=pack;candidate.chunks[job.target].packId=pack.id;}else{definition.adapter.validate(result,candidate);definition.adapter.publish(candidate,result);const chosen=pack||candidate.packs[candidate.chunks[candidate.state.regions[0].id].packId];candidate.packs[chosen.id]=chosen;candidate.chunks[result.id]={id:result.id,packId:chosen.id,history:[]};}verification=await verifyCandidate({world:candidate,target:job.kind==='assets'?job.target:result.id,signal:controller.signal});}
       if(verifyCandidate)requireRule(verification?.passed===true,'End-to-end verification failed');

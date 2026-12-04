@@ -3,6 +3,7 @@ import { resolve, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { createChunkAuthoring, validateStoryRelease } from './authoring.js';
 import { createSelectionBundle, validateSelectionBundle } from './chunk-sharing.js';
+import { createPlayerChunkLibrary } from './player-chunks.js';
 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const clone = value => structuredClone(value);
@@ -67,6 +68,7 @@ export async function createChunkLibrary({ root, game, gameplay, rulesVersion = 
   }
   const library = {
     root: directory,
+    forPlayer: owner => createPlayerChunkLibrary(library, { owner }),
     capabilities: { generation: Boolean(harness?.generate && harness.generationAvailable !== false && (!harness.capabilities || harness.capabilities.includes('content'))) },
     defineSlot: (key, specification) => mutate(author => { author.defineSlot(key, specification); return specification; }),
     propose: (key, content, provenance) => mutate(author => author.propose(key, content, provenance)),

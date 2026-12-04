@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+import { prototypeProject } from './prototype-project.mjs';
 import {chromium} from '@playwright/test';
 import {createCoopServer} from '../src/co-op-server.js';
 import {loadGameProject} from '../src/project.js';
@@ -5,7 +7,7 @@ import {mkdtemp,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
-const project=resolve(import.meta.dirname,'../../infinite-automation'),{definition}=await import('../../infinite-automation/game/definition.js');loadGameProject(definition,{projectDir:project});
+const project=prototypeProject('infinite-automation'),{definition}=await import(pathToFileURL(join(project,'game/definition.js')).href);loadGameProject(definition,{projectDir:project});
 const root=await mkdtemp(join(tmpdir(),'ig-terrain-ui-')),service=createCoopServer({definition,root:join(root,'world'),publicDir:join(project,'dist'),libraryRoot:join(root,'library'),communityUrl:'',host:'127.0.0.1',port:0,harness:{capabilities:[]}}),browser=await chromium.launch({channel:'chrome',headless:true});
 async function wait(check,message){for(let i=0;i<300;i++){if(check())return;await new Promise(r=>setTimeout(r,20));}throw Error(message);}
 try{const address=await service.start(),context=await browser.newContext({viewport:{width:1360,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${address.port}`);await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.visibleDeposits!==undefined);const session=await page.evaluate(()=>JSON.parse(localStorage.getItem('Infinite Automation'))),state=()=>service.runtime.store.load(session.worldId),player=()=>state().players[session.playerId],coal=state().state.entities.find(e=>e.region==='outpost'&&e.item==='coal');

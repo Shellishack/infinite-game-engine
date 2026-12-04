@@ -1,0 +1,4 @@
+interface:
+  display_name: "Player Experience Critic"
+  short_description: "Contextual taste, emotion and player-experience feedback"
+  default_prompt: "Use $game-player-experience-critic to review this game's audience fit and subjective experience with honest evidence limits."

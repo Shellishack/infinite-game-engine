@@ -1,7 +1,7 @@
 if(process.argv.includes('--infinite-setup')){
   require('./installer-main.cjs').startInstaller().catch(error=>{const {app,dialog}=require('electron');app.whenReady().then(()=>{dialog.showErrorBox('Setup could not start',error.message);app.quit();});});
 }else{
-const {app, BrowserWindow, utilityProcess, protocol, net, dialog} = require('electron');
+const {app, BrowserWindow, utilityProcess, protocol, net, dialog, shell} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const {randomBytes} = require('node:crypto');
@@ -12,7 +12,7 @@ app.setPath('userData',process.env.INFINITE_ELECTRON_TEST_DATA || path.join(app.
 if(process.platform==='win32')app.setAppUserModelId(config.appId);
 app.whenReady().then(async()=>{
   const accessKey=randomBytes(32).toString('hex');
-  server=utilityProcess.fork(path.join(__dirname,'server.bundle.cjs'),[],{env:{...process.env,INFINITE_GENERATION_SERVER:process.env.INFINITE_GENERATION_SERVER || config.engineEndpoint || '',INFINITE_PACKAGED_ROOT:path.join(__dirname,'payload'),INFINITE_PACKAGED_DATA:path.join(app.getPath('userData'),'worlds'),INFINITE_PACKAGED_KEY:accessKey},stdio:'pipe',serviceName:'Infinite Games engine'});
+  server=utilityProcess.fork(path.join(__dirname,'server.bundle.cjs'),[],{env:{...process.env,INFINITE_GENERATION_SERVER:process.env.INFINITE_GENERATION_SERVER || config.engineEndpoint || '',INFINITE_PACKAGED_ROOT:path.join(__dirname,'payload'),INFINITE_PACKAGED_DATA:path.join(app.getPath('userData'),'worlds'),INFINITE_PACKAGED_KEY:accessKey},stdio:'pipe',serviceName:config.engineAttribution?.name});
   server.stderr?.on('data',bytes=>console.error(bytes.toString()));
   const endpoint=await new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('Bundled engine startup timed out')),30000);
@@ -32,7 +32,10 @@ app.whenReady().then(async()=>{
     return net.fetch(endpoint+url.pathname+url.search,{method:request.method,headers,body:['GET','HEAD'].includes(request.method)?undefined:await request.arrayBuffer(),bypassCustomProtocolHandlers:true});
   });
   window=new BrowserWindow({width:1280,height:800,title:config.name,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
-  window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  window.webContents.setWindowOpenHandler(({url})=>{
+    if(url===config.engineAttribution?.githubUrl) shell.openExternal(url).catch(error=>console.error(error.message));
+    return {action:'deny'};
+  });
   window.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==origin)event.preventDefault();});
   window.webContents.on('will-attach-webview',event=>event.preventDefault());
   // Authentication for websocket hello uses an ephemeral session key, never provider secrets.

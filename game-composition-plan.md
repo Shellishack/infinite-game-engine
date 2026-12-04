@@ -1,6 +1,6 @@
 # Composing gameplay and game styles
 
-Status: design proposal. The current engine runs one adapter per world; the catalogs and composition system described here are not implemented.
+Status: initial engine implementation. `src/composition.js` registers versioned gameplay/style/integration contracts, checks compatibility, and produces an adapter used by the existing saved-world runtime. Engine tests exercise a small automation/survival contract with two mock spatial profiles. Existing game projects still use their own adapters; their live rules, geometry, and clients have not been migrated to this composition API.
 
 ## Goal
 
@@ -12,6 +12,8 @@ A game is an experience assembled from **one or more gameplay modules** and **on
 | Game style profiles | World topology, camera/view, movement, interaction affordances, input mapping, rendering, and asset constraints | `2d-sideview-tiles`, `2d-topdown-tiles`, `2.5d-isometric`, `3d-first-person`, `3d-third-person` |
 
 “2D” or “3D” alone is too broad to determine whether a combination works. A side-view tile world and a top-down tile world have different pathfinding, construction, and combat constraints. Each style profile therefore specifies those concrete spatial and interaction capabilities. Visual themes such as pixel art, watercolor, or industrial sci-fi are separate presentation settings within a compatible style; they do not create new gameplay rules.
+
+The existing Automation client's 2D, 2.5D and 3D **views** all share its side-view terrain, collision and construction rules. They are presentation modes of the current game, not three independent style profiles in this catalog.
 
 ## Game definition
 
@@ -31,9 +33,28 @@ The game definition is a versioned manifest, separate from a saved world. It sel
 }
 ```
 
-`infinite-automation` can be the product's first flagship gameplay project. The initial vessel uses a Terraria-like side-view tile style. A later automation game could select a first-person or isometric style without redefining the automation loop, provided that style implements the spatial and interaction capabilities automation requires. The example manifest is a proposal, not a supported runtime format yet.
+`infinite-automation` can be the product's first flagship gameplay project. The initial vessel uses a Terraria-like side-view tile style. A later automation game could select a first-person or isometric style without redefining the automation loop, provided that style implements the spatial and interaction capabilities automation requires. The example manifest shows the supported engine shape; a project must still supply implemented modules, a style profile, integrations, and a compatible client.
 
 ## Contracts between the catalogs
+
+Trusted project code registers contracts through `@infinite-games/engine/composition`:
+
+```js
+import { createCompositionCatalog, listCompositionCatalog, checkGameComposition, composeGameDefinition } from '@infinite-games/engine/composition';
+
+const catalog = createCompositionCatalog({
+  gameplay: [automationModule, survivalModule],
+  styles: [sideViewStyle, firstPersonStyle],
+  integrations: [factoryFeedsSurvival],
+});
+const definition = composeGameDefinition(gameManifest, catalog);
+const choices = listCompositionCatalog(catalog); // independent gameplay and style lists
+const compatibility = checkGameComposition(gameManifest, catalog);
+```
+
+`listCompositionCatalog` returns serializable picker metadata; `checkGameComposition` returns `supported`, `experimental`, or `unsupported` with a reason. A supported result means the registered contracts fit, not that the game has passed playtesting.
+
+The manifest is data containing IDs, versions, roles and integration references. Registered module and style implementations are authored code. Generated content may fill validated content schemas but cannot register executable gameplay or style capabilities.
 
 Each gameplay module declares:
 
@@ -81,8 +102,8 @@ These are target combinations, not claims of current support. The existing tower
 
 ## Implementation path
 
-1. **Define manifests and a compatibility checker** without changing the playable prototypes. Register the existing tower-defense adapter as a legacy single-game definition to test the catalog shape.
-2. **Extract shared action, event, and state namespaces** while preserving the current adapter API for existing games. Add composition tests for ownership conflicts, missing capabilities, and versioned saves.
+1. **Define manifests and a compatibility checker:** implemented in the shared engine for newly registered contracts. Existing game adapters continue to run unchanged; a legacy tower-defense catalog entry has not been added.
+2. **Extract shared action, event, and state namespaces:** implemented for composed definitions with namespaced actions, isolated module state, integration events and pinned saves. Existing adapter projects have not been split into these modules.
 3. **Build the first composed vertical slice:** automation + survival in `2d-sideview-tiles`. Include one resource chain, one survival need, construction, power, a research unlock, and a persistent save.
 4. **Add exploration and generated stages** only after the fixed slice is playable and its dependency, throughput, and reachability validators work.
 5. **Prove recombination:** run one gameplay module in a second style, then combine a second gameplay module with the first style. This reveals whether the boundaries are real before expanding the catalog.

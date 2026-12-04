@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Storytelling Critic"
+  short_description: "Motivation, consequences and playable narrative"
+  default_prompt: "Use $game-storytelling-critic to assess this game's story, agency and delivered consequences."

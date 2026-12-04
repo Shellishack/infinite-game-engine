@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+import { prototypeProject } from './prototype-project.mjs';
 import {createServer} from 'node:http';
 import {readFile,mkdtemp,rm} from 'node:fs/promises';
 import {resolve,join,extname,sep} from 'node:path';
@@ -6,7 +8,7 @@ import {chromium} from '@playwright/test';
 import {createCoopServer} from '../src/co-op-server.js';
 import {loadGameProject} from '../src/project.js';
 import assert from 'node:assert/strict';
-const project=resolve(import.meta.dirname,'../../infinite-automation'),{definition}=await import('../../infinite-automation/game/definition.js');loadGameProject(definition,{projectDir:project});
+const project=prototypeProject('infinite-automation'),{definition}=await import(pathToFileURL(join(project,'game/definition.js')).href);loadGameProject(definition,{projectDir:project});
 const root=await mkdtemp(join(tmpdir(),'ig-remote-client-')),publicDir=join(project,'dist'),key='fixture-engine-access-key-123456';let engine,browser;
 const website=createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost'),path=resolve(publicDir,'.'+(url.pathname==='/'?'/index.html':url.pathname));assert.ok(path.startsWith(publicDir+sep));const file=await readFile(path);res.setHeader('Content-Type',{'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png'}[extname(path)]||'application/octet-stream');res.end(file);}catch{res.writeHead(404);res.end();}});
 try{await new Promise(r=>website.listen(0,'127.0.0.1',r));const clientOrigin=`http://127.0.0.1:${website.address().port}`;

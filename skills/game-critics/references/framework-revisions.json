@@ -1,0 +1,115 @@
+{
+  "format": "infinite-games-critique-framework-revisions",
+  "version": 1,
+  "cadence": "after each playtest, including failed or blocked attempts",
+  "entries": [
+    {
+      "revision": "1.0",
+      "date": "2026-10-06",
+      "reason": "User requested storytelling, quantitative mechanics, aesthetics and subjective-player templates derived from100 game critiques.",
+      "evidence": [
+        "review-research/corpus-v1.json",
+        "review-research/source-index.md"
+      ],
+      "changes": [
+        "Four specialist skills/templates",
+        "24 source-linked subdimensions",
+        "Source-calculated recipe helper",
+        "Whole-game report contract and validators"
+      ],
+      "limits": "Selected-passage, single-analyst, access-biased research across four outlets; no claim of full-article reading, direct play of those games or a representative audience survey."
+    },
+    {
+      "revision": "1.1",
+      "date": "2026-10-07",
+      "reason": "Actual review setup encountered repeatedly stale acceptance identities while shared runtime changed.",
+      "evidence": [
+        "../../../.cache/critique-lenses-panel-2026-10-07/critic-a/prelaunch-blocker",
+        "../../../.cache/critique-lenses-panel-2026-10-07/critic-c/prelaunch-blocker"
+      ],
+      "changes": [
+        "Explicit blocked-before-play status and null play/session identities",
+        "Whole-game lens breadth distinguished from whole-game completion",
+        "Archive rejected setup before retry",
+        "Stable source snapshot required for a concurrently reviewed candidate"
+      ],
+      "verification": "Report validator rejects a pre-play blocker claiming actual gameplay; actual panel still requires independent controlled sessions and overlapping input evidence.",
+      "gameVerdict": "None inferred from setup failure."
+    },
+    {
+      "revision": "1.2",
+      "date": "2026-10-07",
+      "reason": "Three actual controlled sessions applied all four lenses and returned independent template feedback.",
+      "evidence": [
+        "../../../.cache/critique-lenses-panel-2026-10-07/critic-a/critic.md",
+        "../../../.cache/critique-lenses-panel-2026-10-07/critic-b/critic.md",
+        "../../../.cache/critique-lenses-panel-2026-10-07/critic-c/critic.md",
+        "../../../.cache/critique-lenses-panel-2026-10-07/session-audit.json"
+      ],
+      "changes": [
+        "Shared identity and event anchors across four lenses instead of repeated playthroughs",
+        "Earned prerequisites separated from starter-stock payment",
+        "Intended versus highlighted versus committed target row",
+        "Wall-time sample, UI value and source capacity separated",
+        "Regeneration caveat for sampled costs",
+        "Settled same-state view capture before persistent-rendering judgment"
+      ],
+      "verification": "All three full-lens reports and actual play-segment overlap passed validation; input audit substantiated three distinct resumed sessions. Corpus-v1 remained unchanged.",
+      "next": "Apply revised templates after the next playtest and record a justified revision or no-change result."
+    },
+    {
+      "changes": [
+        "Prioritized player-facing improvement experiments with preservation goals, tradeoffs and observable retests",
+        "Concrete cave-construction example in individual report template"
+      ],
+      "verification": "Manual frontmatter/reference inspection and review of the actual-play report; quick_validate.py unavailable because Python lacks PyYAML. No new independent panel or human enjoyment claim.",
+      "reason": "Actual user-save browser play exposed unresolved physical recovery and weak objective feedback; user requires constructive suggestions.",
+      "revision": "1.3",
+      "date": "2026-10-07",
+      "evidence": [
+        "../../../../games/infinite-automation/test-artifacts/playtests/live-browser-2026-10-07/report.md"
+      ]
+    },
+    {
+      "changes": [
+        "Native held keyboard plus jump and cursor movement explicitly required in playtest skill",
+        "Frame coverage and gameplay/rendered position comparisons required for smoothness claims",
+        "Evidence-backed constructive timing example"
+      ],
+      "reason": "Actual native keyboard/pointer testing exposed sprite-versus-gameplay timing divergence, background frame throttling and object acquisition ambiguity.",
+      "revision": "1.4",
+      "date": "2026-10-07",
+      "evidence": [
+        "../../../../games/infinite-automation/docs/KEYBOARD-AND-POINTER-REVIEW.md",
+        "../../../.cache/keyboard-hover-panel/a/critic.md",
+        "../../../.cache/keyboard-hover-panel/b/critic.md",
+        "../../../.cache/keyboard-hover-panel/c/critic.md"
+      ],
+      "verification": "Three original critic reports validated; final separate native browser run retained frames, input timestamps and screenshots. Sparse/failed attempts remain excluded."
+    },
+    {
+      "date": "2026-10-07",
+      "evidence": [
+        "../../../../games/infinite-automation/docs/LAG-FOLLOWUP.md"
+      ],
+      "reason": "Loaded-factory lag retest found acknowledgement/history rewind and one collision-extrapolation correction; an additional run remained slower.",
+      "revision": "1.5",
+      "verification": "Actual-save copy retained ordinary join/travel evidence, a blocked route, and authentication-only saved-character reconnect with native gameplay. No universal smoothness or enjoyment claim.",
+      "changes": [
+        "No template change: existing native-input, gameplay/rendered comparison and failed-scenario disclosure requirements were sufficient"
+      ]
+    },
+    {
+      "date": "2026-10-07",
+      "evidence": [
+        "../../../../games/infinite-automation/docs/TUNNELS-AND-MISSIONS.md"
+      ],
+      "verification": "Serial native input traversed a built one-cell passage. Native production and delivery advanced the repair objective. Shipment and later-chapter browser coverage explicitly unassessed.",
+      "changes": [
+        "No template change: existing input/target/result and purpose/consequence questions captured the new loop; long-board/HUD clutter retained as next critique"
+      ],
+      "reason": "Passage and motivation iteration used normal construction plus powered production and repair delivery, rather than judging new UI alone.",
+      "revision": "1.6"
+    }
+  ]
+}

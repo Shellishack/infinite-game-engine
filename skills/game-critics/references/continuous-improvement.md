@@ -17,4 +17,6 @@ New literature can replace or augment examples when useful, with exact source UR
 
 Dimension coding counts are not quality weights or a representative poll. Do not convert completion, nominal output, published scores or agent activity into an addictiveness/retention number. Human reactions require authentic human evidence; technical/source calculations remain separately labelled.
 
+For interrupted tools keep completed input evidence and the partial outcome, then start a new play segment with the resumed world/context identity. A lost process/session handle is not proof of a game crash. When labels change with quantities, retry using the currently visible control without forcing hidden clicks; retain the mistaken locator and distinguish it from game feedback friction.
+
 For a requested independent review use the three-agent dispatcher. Each agent controls one distinct concurrent instance, with token-free session manifests and timestamped inputs/state changes. Each full-game report explicitly covers storytelling, mechanics/numbers, aesthetics and subjective context as well as interaction, terrain and UI feedback. Any unavailable area remains unassessed.

@@ -13,7 +13,7 @@ An optional `logicSource` points to game-owned JSON with `{commonModules, module
 For generation, configure a process harness advertising `logic`, then run from the game directory:
 
 ```sh
-node ../engine/scripts/bootstrap-project.mjs --generate bootstrap-request.txt --verify
+node ../../engine/scripts/bootstrap-project.mjs --generate bootstrap-request.txt --verify
 ```
 
 The compiler sends the project-owned `gameplay.md`, request, supported common modules, designer capabilities and validation scenarios to the harness. It validates and executes the returned mechanics before packaging. Generated custom modules require designer-authored `logicChecks`; generating a whole client/scaffold remains the editor skill's authoring step. The compiler is for executable game modules, not arbitrary ambient JavaScript projects.

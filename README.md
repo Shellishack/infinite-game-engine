@@ -2,13 +2,21 @@
 
 Native packaging: `infinite-games package init|doctor|build --target android|electron` prepares reusable Capacitor APK/AAB and Electron installer builds. Android includes local authority and durable offline saves; generation connects to an engine server. See [configuration, signing and verification](docs/PACKAGING.md), [Android build skill](skills/infinite-game-build-capacitor/SKILL.md) and [desktop build skill](skills/infinite-game-build-electron/SKILL.md). Native device testing and public desktop signing are reported separately from compilation.
 
-Headless art import: `convert-unity-assets` and `convert-unreal-assets` accept local assets or direct download URLs and prepare GLBs for Three.js, Babylon.js or PlayCanvas. See [conversion setup and limits](docs/ASSET-CONVERSION.md), [Unity skill](skills/convert-unity-assets/SKILL.md) and [Unreal skill](skills/convert-unreal-assets/SKILL.md). Native Unreal export requires a matching installed engine; Unity packages support source-model extraction rather than prefab reconstruction.
+Editing starts with three equally authoritative pillars: **gameplay/mechanics, aesthetics/art direction and storytelling**. Prepare visual concepts or HTML design studies and align the narrative/progression before implementation. By default, select a coherent visual direction and continue directly into game/UI implementation. Show designs first when the developer requests a preview or review, and honor any explicit approval, selection, waiting or design-only checkpoint. See [the editor workflow](skills/infinite-game-editor/references/three-pillars.md); engine skills carry this opt-in review policy into generated projects.
+
+**Babylon.js is the underlying world engine for all 2D, 2.5D and 3D views.** Use `@infinite-games/engine/client/renderer` for orthographic sprite and perspective world adapters. Bootstrap validates the Babylon-only backend; see [rendering contracts](docs/RENDERING.md). Game rules, server authority, generation and multiplayer remain in the shared runtime; React supplies HUDs and menus.
+
+[Game UI Art Direction](skills/infinite-game-ui/SKILL.md) guides theme-specific HUDs, menus, shops and upgrade screens during game authoring. It derives a game-owned `UI.md` and client styling from selected references. This packaged skill is linked from editor/engine entry points; it does not automatically install globally or generate arbitrary UI code at runtime.
+
+Headless art import: `convert-unity-assets` and `convert-unreal-assets` accept local assets or direct download URLs and prepare GLBs for the engine’s Babylon.js clients. See [conversion setup and limits](docs/ASSET-CONVERSION.md), [Unity skill](skills/convert-unity-assets/SKILL.md) and [Unreal skill](skills/convert-unreal-assets/SKILL.md). Native Unreal export requires a matching installed engine; Unity packages support source-model extraction rather than prefab reconstruction.
 
 The engine includes skills for editing/bootstrap, runtime preparation, community reuse and evidence-based playtesting in `skills/`. Each game project owns `gameplay.md`; the project loader includes that design contract in generation context. Run a configured game's `npm run bootstrap` to test, build and write its package manifest. See [project layout](docs/PROJECT-LAYOUT.md).
 
 [Playtest](skills/infinite-game-playtest/SKILL.md) runs goal-based game coverage with no session deadline. [Independent Game Review](skills/infinite-game-review/SKILL.md) dispatches three concurrent sub-agents that load [Game Critics](skills/game-critics/SKILL.md), independently play the same build in isolated worlds, and each deliver a report with screenshots and prioritized criticism. The skills include short publisher-informed examples, a report template and a validator for individual reports and concurrent panels. They ship inside the npm package's existing `skills/` files entry; UI metadata does not itself start an agent. The invoking host must expose delegation tools. These repository skills are not automatically installed into a user's global skill catalog.
 
 The embedded community library is the third chunk source alongside bootstrap content and live generation. Open a game’s Menu → Community library or `/community`; run `npm run community` here for a standalone local/LAN depot. It supports reviewed export/publication, immutable downloads/cache, compatibility validation and imports that preserve progression. See [community protocol](docs/COMMUNITY.md). Public hosted accounts/moderation are not provisioned.
+
+The new [`./composition` API](game-composition-plan.md) registers separate gameplay modules and spatial style profiles. A versioned manifest combines them through explicit integration contracts; the engine checks capabilities and ownership before creating a world, dispatches namespaced actions/events, and pins the composition in saves. Existing game projects still use their authored adapters and camera views; composition is proven in engine tests but has not been wired into those playable clients.
 
 Shared Node.js package for small playable Infinite Games prototypes. It provides prompt-seeded run creation, serialized actions, skill-guided content requests, adapter validation, procedural fallback, persistent JSON saves, optional OpenRouter generation, optional Jev decisions, and a local HTTP server.
 
@@ -37,7 +45,10 @@ The engine is now an npm-installable Node/Express server. Run `infinite-games se
 
 ## Chunk authoring
 
+Chunk revisions support field comparisons, validated three-way consolidation, owner-scoped saved selections, and content-only sharing packages. See [versioning and sharing](docs/CHUNK-VERSIONING.md).
+
 The engine includes a persistent Node.js chunk library and shared bootstrap with harness generation, refinement, approved revision loading, developer forks and conflict-aware merges, plus validated player story graphs. See [shared chunk library](docs/SHARED-CHUNK-LIBRARY.md) and [chunk authoring](docs/CHUNK-AUTHORING.md) for usage and current limits.
+
 
 ## Game controls
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Aesthetics Critic"
+  short_description: "Art identity, sensation and gameplay readability"
+  default_prompt: "Use $game-aesthetics-critic to inspect this game's visual identity and interaction presentation."

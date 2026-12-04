@@ -1,0 +1,11 @@
+# One rendering engine
+
+The canonical package entry is `@infinite-games/engine/client/renderer`: `BabylonSpriteWorld` for orthographic 2D/sprite-isometric scenes and `BabylonWorld` for 3D scenes. `SpriteWorld` and `ThreeWorld` remain compatibility names for the same Babylon implementations; `ThreeWorld` does not mean Three.js. Bootstrap manifests record `rendering.backend = "babylonjs"`, all supported presentation modes and this entry point. `engine.project.json` may explicitly declare `renderer: "babylonjs"`; bootstrap and project loading reject alternative backends/dependencies. Existing saves and legacy adapter APIs remain compatible.
+
+Babylon.js is the rendering dependency for the shared engine's 2D, sprite-isometric 2.5D and 3D clients. React remains the HUD/menu framework. Babylon's glTF loaders belong to the same rendering stack.
+
+`SpriteWorld` keeps the game-owned projection, art, targeting and placement contracts. `babylon-sprite-scene.ts` implements an orthographic scene with textured planes, stable depth ordering, cached atlas frames, pixel-aware pointer acquisition, labels, graphics and texture-batched terrain. Canvas drawing prepares textures; Babylon renders the world. `ThreeWorld` uses Babylon models, lights and perspective cameras. Neither renderer defines authoritative movement, inventory, combat or production.
+
+Do not add Phaser or another rendering engine to game clients. New views use these adapters or another Babylon adapter behind the same game-owned spatial rules. Preserve published asset-pack revisions when switching views. A renderer migration requires screenshot inspection and native keyboard/pointer verification, including held movement, jump combinations, targeting, placement and view switching.
+
+Foundation validation (2026-10-07):60 engine tests passed, including alternate-backend rejection and legacy bootstrap compatibility. The canonical TypeScript entry point type-checks. Updated editor/engine skills pass the skill validator. All three game bootstrap packages now record Babylon; Automation's native gate passed with fingerprint `43b96d2b1015b5c2836423599b04e1cd7fd2ee10973742807eddb4ccf2d4ea48`. This contract update does not alter the scenes or mechanics reviewed in the preceding Babylon migration.

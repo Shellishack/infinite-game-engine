@@ -8,3 +8,5 @@ export { createChunkLibrary } from './chunk-library.js';
 export { bootstrapGameEngine } from './engine-bootstrap.js';
 export { diffChunkContent, mergeChunkContent } from './chunk-versions.js';
 export { createSelectionBundle, validateSelectionBundle } from './chunk-sharing.js';
+export { createPlayerChunkLibrary } from './player-chunks.js';
+export { createCompositionCatalog, listCompositionCatalog, checkGameComposition, resolveGameComposition, composeGameDefinition } from './composition.js';

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Game UI Art Direction"
+  short_description: "Build game interfaces that match their world"
+  brand_color: "#A77B42"
+  default_prompt: "Use $infinite-game-ui to implement an interface that fits the game's selected art direction and gameplay. Design first, then implement by default; show designs first and honor checkpoints when the developer requests review."

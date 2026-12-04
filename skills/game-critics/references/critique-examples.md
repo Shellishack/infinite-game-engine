@@ -67,3 +67,9 @@ Bad: “The developer is lazy; this game is objectively boring.”
 Good: “In this early-game slice, the first three unlocks changed quantities but not the decisions I made. My judgment is that progression feels repetitive for players seeking new planning problems. Test an unlock with a new constraint or tradeoff; do not claim the entire game has no depth until later systems are played.”
 
 Why: critiques the experience rather than the person, makes taste/context explicit, and avoids a release-wide conclusion from a slice.
+
+Bad: “The sprite moved smoothly, so held-key movement is fixed.”
+
+Good: “The held-left sequence has69visible frames, but gameplay position barely advances while the sprite drifts. This does not pass responsiveness. Trace input receipt, simulation progress and rendering together; retest native down/up plus jump under a healthy frame cadence. Preserve exact-cell targeting while correcting timing.”
+
+Why: distinguishes animation from actual mechanics, includes a constructive diagnostic and an observable retest, and does not turn sparse/background-throttled screenshots into a smoothness verdict.

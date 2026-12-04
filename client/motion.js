@@ -8,11 +8,11 @@ export class RenderMotion {
     if(this.region!==entity.region||Math.hypot(entity.x-this.targetX,entity.z-this.targetZ)>3){this.x=this.fromX=this.targetX=entity.x;this.z=this.fromZ=this.targetZ=entity.z;this.region=entity.region;this.sampleAt=now;this.at=now;}
     else this.sample(now);
     this.continuous=continuous;this.velocityX=entity.velocityX||0;
-    this.duration=continuous?80:180;
+    this.duration=continuous?(entity.motionStepMs?Math.max(16,Math.min(50,entity.motionStepMs)):80):180;
     if(continuous){
       this.targetX=entity.x;
       // A stop is a stop, including collisions: no trailing horizontal easing.
-      if(this.velocityX===0||Math.abs(this.x-entity.x)>1)this.x=entity.x;
+      if(this.velocityX===0)this.x=entity.x;
       this.fromX=this.x;
     }else if(entity.x!==this.targetX||entity.z!==this.targetZ){this.fromX=this.x;this.targetX=entity.x;this.fromZ=this.z;this.targetZ=entity.z;this.at=now;}
     if(continuous&&entity.z!==this.targetZ){this.fromZ=this.z;this.targetZ=entity.z;this.at=now;}

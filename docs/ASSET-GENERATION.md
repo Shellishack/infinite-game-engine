@@ -36,9 +36,9 @@ The two reference-based generations used only the original generated Homestead a
 Run the following from the owning game directory after changing its source assets:
 
 ```sh
-node ../engine/scripts/import-art.mjs
-node ../engine/scripts/build-characters.mjs
-node ../engine/scripts/build-audio.mjs
+node ../../engine/scripts/import-art.mjs
+node ../../engine/scripts/build-characters.mjs
+node ../../engine/scripts/build-audio.mjs
 npm run build
 ```
 

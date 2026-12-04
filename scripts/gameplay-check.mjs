@@ -2,7 +2,8 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
-const root=resolve(import.meta.dirname,'../..'),browser=await chromium.launch({channel:'chrome',headless:true});
+import {prototypeProject} from './prototype-project.mjs';
+const browser=await chromium.launch({channel:'chrome',headless:true});
 async function wait(predicate,message,timeout=10000){const start=Date.now();while(!predicate()){if(Date.now()-start>timeout)throw new Error(message);await new Promise(r=>setTimeout(r,25));}}
 try{
  for(const [project,port,title]of [['infinite-homestead',8794,'Infinite Homestead'],['infinite-automation',8793,'Infinite Automation'],['infinite-zombie-survival',8795,'Infinite Zombie Survival']]){
@@ -32,10 +33,10 @@ try{
    await moveTo(5,6);const wood=player().inventory.wood||0;await page.keyboard.press('e');await wait(()=>player().inventory.wood>wood,'Nearby looting failed');
    await moveTo(8,10);const ammo=player().inventory.ammo;await page.keyboard.press(' ');await wait(()=>player().inventory.ammo===ammo-1,'Combat did not consume ammunition');
   }
-  await mkdir(resolve(root,project,'test-artifacts'),{recursive:true});await page.screenshot({path:resolve(root,project,'test-artifacts','gameplay.png'),fullPage:true});
+  await mkdir(resolve(prototypeProject(project),'test-artifacts'),{recursive:true});await page.screenshot({path:resolve(prototypeProject(project),'test-artifacts','gameplay.png'),fullPage:true});
   const worldId=world.id;await page.reload();await page.locator('canvas').waitFor();await wait(()=>world.id===worldId,'Reconnect changed world');await page.waitForTimeout(1200);
   await page.keyboard.press('Escape');for(const view of ['2d','2.5d','3d']){await page.getByRole('combobox',{name:'View',exact:true}).selectOption(view);await page.waitForTimeout(1100);assert.equal(await page.locator('canvas').count(),1,'Renderer missing or leaked');assert.equal(await page.locator('.game-load-error').count(),0,'Asset loading failed');}await page.getByRole('button',{name:'Return to game',exact:true}).click();
-  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Mobile overflow');await page.screenshot({path:resolve(root,project,'test-artifacts','mobile-play.png'),fullPage:true});
+  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Mobile overflow');await page.screenshot({path:resolve(prototypeProject(project),'test-artifacts','mobile-play.png'),fullPage:true});
   assert.deepEqual(errors,[],errors.join('\n'));console.log(`${title}: real keyboard gameplay, state changes, asset-backed views, reconnect and mobile passed`);await context.close();
  }
 }finally{await browser.close();}

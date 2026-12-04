@@ -56,7 +56,7 @@ test('pending remote generation survives restart and extends the same local worl
 test('invalid generation, executable fields, oversized context and failed acceptance do not publish',async()=>{
   const generate=createLocalGenerationService({definition,harness:{capabilities:['content'],generate:async()=>({id:'forest',name:'Forest'})}});
   const request={version:1,game:definition.id,rulesVersion:1,contentContract:'local-test/rules-1',target:'forest',seed:'Infinite world test',style:'original',context:{tier:0}};
-  await assert.rejects(generate({...request,context:{text:'x'.repeat(20000)}}),/16 KiB/);
+  await assert.rejects(generate({...request,context:{text:'x'.repeat(1024*1024)}}),/1 MiB/);
   await assert.rejects(generate({...request,ruleModules:[]}),/Unexpected/);
   const gated=createLocalGenerationService({definition:{...definition,verificationProfile:{suite:'test'}},harness:{capabilities:['content'],generate:async()=>({id:'forest',name:'Forest'})},verifyCandidate:async()=>({passed:false})});
   await assert.rejects(gated(request),/acceptance/);

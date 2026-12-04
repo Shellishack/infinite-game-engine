@@ -1,4 +1,4 @@
-import {copy, requireRule as rule, createWorldRuntime, connectPreparedRegion, starterPack} from './core.js';
+import {copy, requireRule as rule, createWorldRuntime, connectPreparedRegion, starterPack, contentResourcePack} from './core.js';
 import {codeHash} from './code-runtime.js';
 import {createMemoryWorldStore} from './local-store.js';
 
@@ -32,7 +32,7 @@ export function publishLocalContent(definition, world, envelope) {
   rule(!world.chunks[envelope.target], 'Chunk already exists');
   definition.adapter.publish(world, copy(envelope.content));
   connectPreparedRegion(world, definition, envelope.target);
-  const pack = world.packs[world.chunks[world.state.regions[0].id]?.packId] || starterPack();
+  const pack = contentResourcePack(definition,envelope.content,world.packs[world.chunks[world.state.regions[0].id]?.packId]||starterPack());
   world.packs[pack.id] ??= pack;
   world.chunks[envelope.target] = {id:envelope.target, packId:pack.id, history:[], content:copy(envelope.content), source:'remote-generation'};
 }
@@ -57,7 +57,7 @@ export function createRemoteContentHarness({definition,endpoint,accessKey='',fet
 export function createLocalGenerationService({definition, harness, verifyCandidate}) {
   let active = 0;
   return async function generate(input, {signal} = {}) {
-    rule(Buffer.byteLength(JSON.stringify(input)) <= 16384, 'Generation context exceeds 16 KiB');
+    rule(Buffer.byteLength(JSON.stringify(input)) <= 1024*1024, 'Generation context exceeds 1 MiB');
     rule(input?.version === 1 && input.game === definition.id && input.rulesVersion === definition.rulesVersion &&
       input.contentContract === (definition.contentContract || `${definition.id}/rules-${definition.rulesVersion}`), 'Incompatible generation request');
     rule(Object.keys(input).every(k => ['version','game','rulesVersion','contentContract','target','seed','style','context'].includes(k)), 'Unexpected generation request fields');

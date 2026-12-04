@@ -1,4 +1,5 @@
 import {initializeGameCode,generatedAction,generatedTick,runBehaviors} from './game-code.js';
+import {engineAttribution} from './engine-attribution.js';
 // Platform-neutral simulation; persistence and generation I/O are injected.
 const randomUUID = () => globalThis.crypto.randomUUID();
 export const copy = value => structuredClone(value);
@@ -49,6 +50,14 @@ export function connectPreparedRegion(world, definition, regionId) {
 export function starterPack(style = 'original') {
   return { version: 1, id: `authored-${style}`, revision: 1, style, palette: ['#264b45', '#91b27a', '#dfbe72', '#719ca5'], resources: [], provenance: { source: 'original-authored', license: 'MIT' } };
 }
+// Trusted game adapters can attach verified immutable media to data chunks.
+export function contentResourcePack(definition,content,fallback=starterPack()){
+  const resources=definition.adapter.contentResources?.(content);
+  if(!resources?.length)return fallback;
+  requireRule(Array.isArray(resources)&&resources.length<=24,'Invalid content resources');
+  for(const r of resources)requireRule(['image','sprite','model','animation','music','sound'].includes(r.role)&&['png','glb','wav'].includes(r.format)&&/^[a-f0-9]{64}$/.test(r.hash)&&r.url===`/resources/${r.hash}.${r.format}`&&Number.isSafeInteger(r.bytes)&&r.bytes>0&&r.bytes<=16*1024*1024,'Invalid content resource reference');
+  return {...copy(fallback),id:'content-'+content.id,resources:copy(resources),provenance:copy(content.provenance||{source:'generated-content'})};
+}
 export function applyGameAction(world, definition, playerId, action, onlinePlayers = new Set()) {
   const player = world.players[playerId]; requireRule(player && action && typeof action.kind === 'string', 'Invalid player/action');
   initializeGameCode(world, definition);
@@ -80,14 +89,14 @@ export function applyGameTick(world, definition, seconds = definition.simulation
 }
 export function createWorldRuntime({ definition, store }) {
   const online = new Map();
-  function mutate(id, work) {
-    return store.transaction(() => { const world = store.load(id); requireRule(world && world.game === definition.id, 'World not found'); definition.adapter.upgrade?.(world); initializeGameCode(world, definition); if (definition.assets) { const id=definition.assets.id;world.packs[id]??={...starterPack(),id,resources:copy(definition.assets.resources),provenance:copy(definition.assets.provenance),revision:2};for(const chunk of Object.values(world.chunks))if(chunk.packId==='authored-original'){chunk.history.push(chunk.packId);chunk.packId=id;} } const result = work(world); world.revision++; store.save(world); return result ?? world; });
+  function mutate(id, work,options) {
+    return store.transaction(() => { const world = store.load(id); requireRule(world && world.game === definition.id, 'World not found');if(definition.composition)requireRule(JSON.stringify(world.composition)===JSON.stringify(definition.composition),'World composition changed; migration required'); definition.adapter.upgrade?.(world); initializeGameCode(world, definition); if (definition.assets) { const id=definition.assets.id;world.packs[id]??={...starterPack(),id,resources:copy(definition.assets.resources),provenance:copy(definition.assets.provenance),revision:2};for(const chunk of Object.values(world.chunks))if(chunk.packId==='authored-original'){chunk.history.push(chunk.packId);chunk.packId=id;} } const result = work(world); world.revision++; store.save(world); return result ?? world; },options);
   }
   return {
-    definition, store, online, mutate,
+    definition, store, online, mutate, engineAttribution,
     create(seed) {
       requireRule(typeof seed === 'string' && seed.trim().length >= 8 && seed.length <= 700, 'Seed must be 8–700 characters');
-      const world = { version: 1, id: randomUUID(), game: definition.id, rulesVersion: definition.rulesVersion, simulationStep:definition.simulationStep||.1, seed: seed.trim(), revision: 0, tick: 0, sequence: 0, players: {}, receipts: {}, state: definition.adapter.initial(seed.trim()), jobs: {}, chunks: {}, packs: {}, settings: { generationStyle: 'original', generationEnabled: false, prefetch: false, concurrency: 2, jobLimit: 30 }, events: [] };
+      const world = { version: 1, id: randomUUID(), game: definition.id, rulesVersion: definition.rulesVersion, ...(definition.composition ? {composition:copy(definition.composition)} : {}), simulationStep:definition.simulationStep||.1, seed: seed.trim(), revision: 0, tick: 0, sequence: 0, players: {}, receipts: {}, state: definition.adapter.initial(seed.trim()), jobs: {}, chunks: {}, packs: {}, settings: { generationStyle: 'original', generationEnabled: false, prefetch: false, concurrency: 2, jobLimit: 30 }, events: [] };
       const pack = starterPack();
       if (definition.assets) { pack.id=definition.assets.id;pack.resources=copy(definition.assets.resources);pack.provenance=copy(definition.assets.provenance);pack.revision=2; }
       world.packs[pack.id] = pack;
@@ -109,17 +118,18 @@ export function createWorldRuntime({ definition, store }) {
       return mutate(id, world => {
         const player = Object.values(world.players).find(p => p.token === token); requireRule(player, 'Invalid session');
         const key = `${player.id}:${receipt}`;
-        if (Object.hasOwn(world.receipts, key)) return world;
+        if (store.hasReceipt?store.hasReceipt(id,key):Object.hasOwn(world.receipts, key)) return world;
         requireRule(action && typeof action.kind === 'string', 'Invalid action');
         applyGameAction(world, definition, player.id, action, online.get(id) || new Set());
-        world.receipts[key] = world.sequence++; if (Object.keys(world.receipts).length > 10000) delete world.receipts[Object.keys(world.receipts)[0]];
+        const sequence=world.sequence++;if(store.recordReceipt)store.recordReceipt(id,key,sequence);else{world.receipts[key]=sequence;if(Object.keys(world.receipts).length>10000)delete world.receipts[Object.keys(world.receipts)[0]];}
         return world;
-      });
+      },{defer:!!definition.adapter.transientActions?.includes(action?.kind)});
     },
     disconnect(id,playerId){online.get(id)?.delete(playerId);if(definition.adapter.disconnect)return mutate(id,world=>definition.adapter.disconnect(world,world.players[playerId]));},
-    tick(id, seconds = definition.simulationStep||.1) {
+    tick(id, seconds = definition.simulationStep||.1, count = 1) {
+      requireRule(Number.isInteger(count)&&count>=1&&count<=5,'Invalid simulation batch');
       if (!online.get(id)?.size) return;
-      return mutate(id, world => { applyGameTick(world, definition, seconds, online.get(id)); });
+      return mutate(id, world => { for(let n=0;n<count;n++)applyGameTick(world, definition, seconds, online.get(id)); },{defer:true});
     },
     view(id) { const world = store.load(id); requireRule(world, 'World not found'); for (const p of Object.values(world.players)) { delete p.token; p.online = online.get(id)?.has(p.id) || false; } delete world.receipts; delete world.extensionBackups; for(const job of Object.values(world.codeJobs||{}))delete job.context; for (const job of Object.values(world.jobs)) { delete job.context; delete job.snapshot; } return world; },
   };

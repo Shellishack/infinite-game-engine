@@ -1,5 +1,7 @@
 # Shared Node.js bootstrap and chunk library
 
+Revision comparison, consolidation, player selections and portable sharing are documented in [chunk versioning](CHUNK-VERSIONING.md).
+
 Games initialize the shared engine using executable Node.js APIs. Markdown and agent skills describe what to generate; they do not implement loading, persistence, branching, validation or release management.
 
 ```js

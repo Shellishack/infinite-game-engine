@@ -98,9 +98,11 @@ export async function createLocalSessionTransport({definition, persistence, gene
   }
   const online = () => {void retryGeneration().catch(error => notify({type:'error', message:error.message}));};
   const pause = () => {clearInterval(timer); timer = null;};
-  const play = () => {if (timer || closing || !session) return; timer = setInterval(() => {
-    void serialize(() => runtime.tick(session.worldId)).then(() => {notify({type:'world', world:snapshot(), acknowledged:[]});prefetch();}).catch(error => {pause(); notify({type:'error', message:error.message});});
-  }, (definition.simulationStep || .1)*1000);};
+  let ticking=false;
+  const play = () => {if (timer || closing || !session) return;const step=definition.simulationStep||.1;let previous=performance.now();timer = setInterval(() => {
+    if(ticking||closing)return;ticking=true;const now=performance.now(),elapsed=(now-previous)/1000,due=Math.max(1,Math.floor(elapsed/step)),count=Math.min(5,due);previous=now-Math.max(0,elapsed-due*step)*1000;
+    void serialize(() => runtime.tick(session.worldId,step,count)).then(() => {notify({type:'world', world:snapshot(), acknowledged:[]});prefetch();}).catch(error => {pause(); notify({type:'error', message:error.message});}).finally(()=>{ticking=false;});
+  }, step*1000);};
   const visibility = () => {if(globalThis.document?.hidden) pause(); else play();};
   globalThis.addEventListener?.('online', online); globalThis.document?.addEventListener('visibilitychange', visibility);
   return {

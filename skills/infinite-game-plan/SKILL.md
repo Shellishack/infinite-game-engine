@@ -1,6 +1,6 @@
 ---
 name: infinite-game-plan
-description: Write detailed game-design and development plans that connect story, exact mechanics, content catalogs, player interactions, art direction, progression and acceptance. Use for a new game or a substantial feature specification, rather than a code-only task list.
+description: Write detailed game-design and development plans that connect story, exact mechanics, content catalogs, player interactions, illustrated art direction, progression and acceptance. Use for a new game or a substantial feature specification, rather than a code-only task list.
 ---
 
 # Game design and development planning
@@ -29,9 +29,27 @@ inside the implementation contract.
 For a substantial plan, use [the adaptable planning template](references/planning-template.md).
 Keep gameplay/mechanics, aesthetics and storytelling equally authoritative. Coordinate with
 [the editor's design-first workflow](../infinite-game-editor/references/three-pillars.md).
-A planning-only request does not authorize implementation or require building mockups.
-When implementation is also requested, follow that workflow and the developer's requested
-review mode; this skill adds no automatic approval checkpoint.
+Concept art is part of the planning deliverable. Start game implementation only when
+requested, and follow the editor workflow and the developer's requested review mode.
+
+## Generate and embed concept art
+
+By default, attempt ImageGen for a new game plan or a feature plan that materially changes
+what the player sees. This applies when the developer asks only for a plan. Respect explicit
+text-only requests and approved visual constraints. Follow the ImageGen skill when available.
+
+Use the plan's mechanics, story and visual direction to prompt a representative in-game scene
+or a key player interaction. Show the HUD in context when it matters. Add distinct references,
+such as character poses or a different game state, when they clarify a design decision.
+
+Inspect and select the results. Save the selected files and their prompts with the plan
+in a project-owned design folder. Embed each selected image where it informs the Markdown
+plan using a relative image path, descriptive alt text and a short caption explaining what
+to carry into implementation. Record the revision and who selected it. Verify that each
+embedded path resolves to the saved image.
+
+If ImageGen is unavailable or fails to produce a usable result, finish the plan with the
+intended concept prompts and a brief note that image generation is pending.
 
 ## Design from the player's experience down to explicit rules
 

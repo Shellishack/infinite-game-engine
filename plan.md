@@ -10,7 +10,7 @@ A **seed** is the human-readable prompt that initializes a game. It captures the
 
 Gameplay type defines how a game works; player vibe defines how the experience should feel. Optional onboarding will use favorite games, recent games, and current mood to build a player-approved world brief. See [Player vibe alignment and optional onboarding](vibe-alignment-plan.md) for the proposed experience, preference model, generation integration, and milestones.
 
-A future game may combine multiple gameplay modules with one independently selected game style. See [Composing gameplay and game styles](game-composition-plan.md) for the proposed catalogs, capability contracts, compatibility checks, and Infinite Automation's first 2D vessel. The current runtime still accepts one adapter per world.
+The new composition API can assemble multiple registered gameplay modules with one game style into an adapter for the current runtime. See [Composing gameplay and game styles](game-composition-plan.md) for its contracts, compatibility checks, and remaining project migration work. Existing playable projects still provide one authored adapter per world.
 
 AI feature toggles, decision backends, model selection, and reasoning controls belong to the shared engine's settings layer. Gameplay adapters request capabilities through a common harness interface and do not manage providers themselves. See [Engine-level AI harness settings](ai-harness-settings-plan.md) for the proposed controls, routing, disabled behavior, and configuration lifecycle.
 

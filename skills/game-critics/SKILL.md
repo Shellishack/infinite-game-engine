@@ -19,7 +19,7 @@ The [24-dimension taxonomy](references/dimensions.json) and [100-review source i
 
 After every playtest follow [continuous improvement](references/continuous-improvement.md): preserve evidence, assess template usefulness, revise justified examples/questions and record the next experiment. This replaces a weekly follow-up; it does not imply background work between playtests.
 
-Deliver your own critic.md, findings.json and retained play evidence using the report contract, even when a coordinator will also summarize the panel. Panel reports identify the critic/build/session and actual play intervals; report interrupted segments separately. Validate deliverables with [the report validator](scripts/validate_report.py). Structural validation never substitutes for playing or personally inspecting screenshots.
+Deliver your own critic.md, findings.json and retained play evidence using the report contract, even when a coordinator will also summarize the panel. Panel reports identify the critic/build/session and actual play intervals; report interrupted segments separately. Validate deliverables with [the report validator](scripts/validate_report.ts). Structural validation never substitutes for playing or personally inspecting screenshots.
 
 ## Play before judging
 
@@ -30,6 +30,8 @@ Protect the user's active world. Stay within the supplied review/artifact direct
 Distinguish direct play, automated replay, recording inspection and source-derived inference. State hardware/viewport, build identity, actions/goals and scope. A screenshot cannot prove responsiveness; a successful network test cannot establish human co-op coordination; loaded audio buffers cannot establish sound quality. If tools cannot play or hear, mark those areas unassessed and identify what evidence is needed. Do not claim endings, long-term replay value, accessibility or generated diversity from a short early-game slice.
 
 ## Critical analysis
+
+Make criticism constructive: pair each actionable weakness with a concrete player-facing improvement, the strength it should preserve, a tradeoff, and an observable retest. Prefer a small first experiment over a vague request to make the game more fun. If the remedy is uncertain, propose a diagnostic play scenario instead of inventing a fix. Prioritize the next development cycle explicitly; screenshots must explain both the visible problem and the desired outcome.
 
 Aesthetics, interaction, terrain and UI/action feedback are required assessment categories for these games. Add the relevant dimensions in the rubric; narrative, audio, value and multiplayer can be unassessed/not applicable with reasons. Inspect action → target → acknowledgement → result → next-step guidance. Look for repeated friction, design contradictions, meaningful choices, pacing and whether presentation communicates rules.
 

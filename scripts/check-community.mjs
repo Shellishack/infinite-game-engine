@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+import { prototypeProject } from './prototype-project.mjs';
 import {chromium} from '@playwright/test';
 import {createCoopServer} from '../src/co-op-server.js';
 import {loadGameProject} from '../src/project.js';
@@ -5,7 +7,7 @@ import {mkdtemp,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import assert from 'node:assert/strict';
-const project=resolve(import.meta.dirname,'../../infinite-homestead'),{definition}=await import('../../infinite-homestead/game/definition.js');loadGameProject(definition,{projectDir:project});
+const project=prototypeProject('infinite-homestead'),{definition}=await import(pathToFileURL(join(project,'game/definition.js')).href);loadGameProject(definition,{projectDir:project});
 const root=await mkdtemp(join(tmpdir(),'ig-community-ui-')),service=createCoopServer({definition,root:join(root,'world'),publicDir:resolve(project,'dist'),libraryRoot:join(root,'library'),communityUrl:'',host:'127.0.0.1',port:0,harness:{capabilities:[],generate(){throw Error('Unexpected model request');}}});
 const browser=await chromium.launch({channel:'chrome',headless:true});
 try{

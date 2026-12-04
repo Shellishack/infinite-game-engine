@@ -1,6 +1,6 @@
 # Game controls
 
-Every gameplay type must plan **keyboard and mouse plus touchscreen** controls together. Optional gamepad support can extend that contract. A keyboard binding alone is not a complete playable interface. Record a game-owned action/binding matrix in `gameplay.md`, with the approved control layout in `UI.md` and its artifact revision in `DESIGN-APPROVAL.md`.
+Every gameplay type must plan **keyboard and mouse plus touchscreen** controls together. Optional gamepad support can extend that contract. A keyboard binding alone is not a complete playable interface. Record a game-owned action/binding matrix in `gameplay.md`, with the selected control layout in `UI.md` and its artifact revision and selection provenance in `DESIGN.md`, preserving any prior developer approvals.
 
 ## Available shared tools
 
@@ -25,7 +25,7 @@ import { createControlState, CONTROL_PRESETS, bindKeyboard,
   from '@infinite-games/engine/client/controls';
 
 const controls = createControlState();
-// gameSurface has tabIndex=0; layout/styling belongs to the approved game UI.
+// gameSurface has tabIndex=0; layout/styling belongs to the selected game UI.
 const stopKeyboard = bindKeyboard(gameSurface, controls, CONTROL_PRESETS.platformer);
 const stopJump = bindPointerButton(jumpButton, controls, 'jump');
 const stickSource = Symbol('move-stick');
@@ -59,7 +59,7 @@ Existing Babylon renderer adapters provide world presentation and game-specific 
 ## Guidelines for custom controls
 
 1. Define semantic actions first: axis, held, one-shot, target/position or gesture. Record desktop and touch bindings, instruction labels, repeat/hold behavior, cancellation, menu availability and simultaneous-action requirements for every action. Define analog-to-digital thresholds for grid movement and hysteresis where needed.
-2. Design desktop and compact portrait/landscape mockups before production UI. Show thumb reach, safe-area insets, joystick range, action groups, disabled/pressed states and unobscured gameplay. Obtain human approval under the three-pillar workflow; retain game-owned styling instead of a universal decorative skin.
+2. Design desktop and compact portrait/landscape mockups before production UI. Show thumb reach, safe-area insets, joystick range, action groups, disabled/pressed states and unobscured gameplay. Select a direction and continue implementation by default under the three-pillar workflow. Show designs first when requested and honor explicit review checkpoints; retain game-owned styling.
 3. Track each pointer ID separately. A movement thumb and action thumb must coexist. Capture the owning pointer, reject unrelated pointers, and neutralize input on pointer cancel, lost capture, focus/visibility loss, pause, disconnect and unmount. Recompute joystick geometry after resize/orientation changes. Discrete actions must not fire both from pointerdown and a synthesized click.
 4. Limit `touch-action: none` and default-event suppression to control surfaces that need it. Preserve page/menu scrolling, browser zoom outside the game gesture region and editable-field typing. Focus the game intentionally; do not steal focus from forms. Hide decoration from hit testing.
 5. Use semantic HTML controls with readable labels, visible focus and adequate spacing. Aim for at least 44 CSS-pixel touch targets. Provide keyboard equivalents for custom held buttons, clear instructions, left/right handed layouts when appropriate and remapping when supported. Do not infer available input solely from viewport width; hybrid devices can use touch and keyboard together.
@@ -68,6 +68,6 @@ Existing Babylon renderer adapters provide world presentation and game-specific 
 
 ## Acceptance and playtesting
 
-Verify every action in the matrix on desktop and touch. Cover diagonal speed, short taps, sustained holds, opposite directions, movement plus jump/fire, two independent pointers, drag outside bounds, cancellation, blur, hidden tab, pause/resume, editable fields, resizing, menu scrolling and cleanup/rebind. Check both committed gameplay and rendering; release must stop intent without dropping another active source.
+Verify every action in the matrix in each input mode required by the game's [configured targets](PLAYTESTING.md#supported-devices). Cover diagonal speed, short taps, sustained holds, opposite directions, movement plus jump/fire, two independent pointers, drag outside bounds, cancellation, blur, hidden tab, pause/resume, editable fields, resizing, menu scrolling and cleanup/rebind. Check both committed gameplay and rendering; release must stop intent without dropping another active source.
 
 Unit tests verify helpers, browser acceptance verifies integration, and active playtesting verifies the actual control experience. Touch emulation is useful but does not establish physical-device thumb comfort or latency; record real-device evidence separately and disclose untested hardware. Follow [playtesting](PLAYTESTING.md) before claiming a changed playable client is verified. This initial shared module has helper tests; existing games require their own integration and browser/touch evidence.

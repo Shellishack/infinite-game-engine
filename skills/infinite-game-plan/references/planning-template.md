@@ -77,6 +77,20 @@ Describe the full interaction loop, rather than only listing screens:
 Reference actual approved art, or label new visual directions as proposals/agent selections.
 Keep visual delivery requirements concrete without prescribing an unrelated game's skin.
 
+### Concept art
+
+For new games and substantial visual changes, follow the planning skill's ImageGen workflow.
+Place the selected images here or beside the scenes and interactions they illustrate.
+
+```markdown
+![Describe the player-visible scene, action, or state](design/concept-art/gameplay-view-v1.png)
+
+Explain which framing, materials, silhouettes, or feedback to carry into implementation.
+```
+
+Use paths relative to the plan and link the saved prompts. If no usable image was generated,
+include the intended visual brief and generation status.
+
 ## 5. Progression, economy and permanence
 
 Define starting access, progression gates, meaningful build tradeoffs, upgrade ceilings,

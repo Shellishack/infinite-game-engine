@@ -5,6 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawn} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
 import {buildGamePackage} from './project.js';
+import {engineAttribution} from './engine-attribution.js';
 import {verifyProjectBuild, requireVerification,runBrowserVerification} from './verification.js';
 import {createWorldRuntime} from './core.js';
 import {createMemoryWorldStore} from './local-store.js';
@@ -18,6 +19,12 @@ const rule = (ok, message) => {if(!ok) throw new Error(message);};
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const writeJson = (path, value) => writeFile(path, JSON.stringify(value, null, 2)+'\n');
+const engineMetadataPath = 'infinite-games/engine/attribution.json';
+async function writeEngineAttribution(directory) {
+  const path = join(directory, engineMetadataPath);
+  await mkdir(dirname(path), {recursive:true});
+  await writeFile(path, JSON.stringify(engineAttribution, null, 2)+'\n', {flag:'wx'});
+}
 export async function validateBundledResources(clientDirectory,assets) {
   for(const resource of assets?.resources || []) {
     rule(typeof resource.url==='string'&&/^\/(assets|resources)\/[a-f0-9]{64}\.(png|glb|wav)$/.test(resource.url),'Bootstrap assets require immutable local resource URLs');
@@ -229,6 +236,7 @@ async function preparePayload(root, config, destination, target) {
     }
   }
   if(target==='electron') {
+    await writeEngineAttribution(destination);
     await copyTree(join(engineRoot,'templates/packaging/windows'),join(packaging,'windows-ui'));
     await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/installer-main.ts')],outfile:join(packaging,'installer-main.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,external:['electron','original-fs'],logLevel:'warning'});
     await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/installer-preload.ts')],outfile:join(packaging,'installer-preload.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,external:['electron'],logLevel:'warning'});
@@ -239,12 +247,13 @@ async function preparePayload(root, config, destination, target) {
     await esbuild.build({entryPoints:[join(packaging,'server.mjs')],outfile:join(packaging,'server.bundle.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,alias:{'@infinite-games/engine/packaged-server':join(engineRoot,'src/packaged-server.js')},external:['electron','@playwright/test'],define:{'import.meta.dirname':'__dirname'},logLevel:'warning'});
     const staged=await collectPackageFiles(destination,await readdir(destination));
     const digests=Object.fromEntries(await Promise.all([...staged].map(async([path,file])=>[path,hash(await readFile(file))])));
-    await writeJson(join(destination,'packaged-manifest.json'),{version:1,appId:config.appId,clientOutput:config.clientOutput,acceptance:manifest.endToEnd,files:digests,definition:metadata});
+    await writeJson(join(destination,'packaged-manifest.json'),{version:1,appId:config.appId,clientOutput:config.clientOutput,engine:engineAttribution,acceptance:manifest.endToEnd,files:digests,definition:metadata});
   } else {
     const entry=join(packaging,'offline-entry.mjs');
     await writeFile(entry,`import {definition} from ${JSON.stringify(join(root,config.rulesEntry).replaceAll('\\','/'))};\nimport {configurePackagedRuntime} from ${JSON.stringify(join(engineRoot,'client/packaged-runtime.js').replaceAll('\\','/'))};\nconst metadata = await fetch('./infinite-bootstrap.json').then(r=>r.json());\nawait configurePackagedRuntime({definition:{...definition,...metadata},engineEndpoint:${JSON.stringify(config.engineEndpoint)}});\n`);
     await esbuild.build({entryPoints:[entry],outfile:join(packaging,'www/infinite-offline.js'),bundle:true,platform:'browser',format:'esm',target:'es2022',nodePaths,logLevel:'warning'});
-    await writeJson(join(packaging,'www/infinite-bootstrap.json'),metadata);
+    await writeEngineAttribution(join(packaging,'www'));
+    await writeJson(join(packaging,'www/infinite-bootstrap.json'),{...metadata,engineAttribution});
     const index=join(packaging,'www/index.html');let html=await readFile(index,'utf8');rule(html.includes('</head>'),'Client output must include an HTML head');
     // A classic bootstrap gates all module entrypoints until local storage is ready.
     await writeFile(join(packaging,'www/infinite-loader.js'),'window.INFINITE_PACKAGED_READY = import("./infinite-offline.js");');
@@ -278,8 +287,8 @@ export async function buildPackage({projectDir=process.cwd(),target,profile='rel
     if(command==='npm') await npm(args,{cwd:root});else await run(command,args,{cwd:root});
     if(target==='android') {const www=join(directory,'www');if(existsSync(www))await rm(www,{recursive:true,force:true});await copyTree(inside(root,config.clientOutput),www);}
     const prepared=await preparePayload(root,config,join(directory,'payload'),target);report.contentFingerprint=prepared.fingerprint;report.verification.acceptance=prepared.manifest.endToEnd;
-    const nativePkg=await json(join(directory,'package.json'));nativePkg.version=config.appVersion;nativePkg.productName=config.name;await writeJson(join(directory,'package.json'),nativePkg);
-    await writeJson(join(directory,'runtime-config.json'),{appId:config.appId,name:config.name,appVersion:config.appVersion,clientOutput:config.clientOutput,icons:config.icons,engineEndpoint:config.engineEndpoint,electron:config.electron || {}});
+    const nativePkg=await json(join(directory,'package.json'));nativePkg.version=config.appVersion;nativePkg.productName=config.name;nativePkg.engineAttribution=engineAttribution;await writeJson(join(directory,'package.json'),nativePkg);
+    await writeJson(join(directory,'runtime-config.json'),{appId:config.appId,name:config.name,appVersion:config.appVersion,clientOutput:config.clientOutput,icons:config.icons,engineEndpoint:config.engineEndpoint,engineAttribution,electron:config.electron || {}});
     await mkdir(output,{recursive:true});
     if(target==='electron') {
       if(process.platform==='win32')rule((await json(join(directory,'template.json'))).windowsInstaller==='infinity-atlas-v1','Run infinite-games package upgrade --target electron to replace the legacy Squirrel installer');
@@ -330,8 +339,13 @@ export async function buildPackage({projectDir=process.cwd(),target,profile='rel
         const verified=process.platform==='win32'?await run('cmd.exe',['/d','/c',join(tools,'apksigner.bat'),...verify],{capture:true}):await run(join(tools,'apksigner'),verify,{capture:true});report.verification.signature=verified;
         const badging=await run(join(tools,'aapt'+(process.platform==='win32'?'.exe':'')),['dump','badging',final],{capture:true});rule(badging.includes(`name='${config.appId}'`)&&badging.includes(`versionCode='${config.androidVersionCode}'`)&&badging.includes(`versionName='${config.appVersion}'`),'APK identity/version mismatch');report.verification.identity=true;
         const listing=await run(join(tools,'aapt'+(process.platform==='win32'?'.exe':'')),['list',final],{capture:true});rule(listing.includes('assets/public/index.html')&&listing.includes('assets/public/infinite-offline.js'),'Offline assets missing from APK');report.verification.bundledResources=true;
+        rule(listing.split(/\r?\n/).includes(`assets/public/${engineMetadataPath}`),'Engine attribution missing from APK');report.verification.engineAttribution=true;
         if(verifyInstall){await run(join(sdkRoot(),'platform-tools/adb'+(process.platform==='win32'?'.exe':'')),['install','-r',final]);report.verification.installation=true;}else report.verification.installation='not-run: use --verify-install with a connected device';
       } else {const verified=await run(javaTool('jarsigner'),['-J-Duser.language=en','-verify',final],{capture:true});rule(verified.includes('jar verified.'),'AAB signature verification failed');report.verification.signature=true;report.verification.installation='AAB requires device APK generation/store testing';}
+      if(requested==='aab') {
+        const listing=await run(javaTool('jar'),['tf',final],{capture:true});
+        rule(listing.split(/\r?\n/).includes(`base/assets/public/${engineMetadataPath}`),'Engine attribution missing from AAB');report.verification.engineAttribution=true;
+      }
       report.artifacts.push({path:final,sha256:hash(await readFile(final))});report.verification.nativeSmoke='not-run';
       const offlineReport=join(directory,'offline-verification.json');if(existsSync(offlineReport))report.verification.offlineBrowser=await json(offlineReport);
     }

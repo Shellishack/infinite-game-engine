@@ -1,5 +1,7 @@
 # Storytelling critique template
 
+For a combined review reuse the parent identity, coverage and event IDs. The story table interprets the same played events used by mechanics; it need not repeat every input or resource row.
+
 ## Identity, intended form and spoilers
 
 Build/session, played chapters/regions, input method/evidence, authored/cache/live source, audience, spoilers warning, unplayed endings/arcs. State whether the game emphasizes authored plot, character relationships, environmental discovery, emergent systems or a mix. Missing cinematic plot is not automatically a defect.
@@ -14,6 +16,8 @@ In one sentence: who is the player, what do they seek, why now, what resists the
 | Played turning point | | | | | |
 | Failure or alternative | | | | | |
 | Reward / next thread | | | | | |
+
+Separate achievement, stake and payoff: earning a technical discovery and unlocking tools are real consequences, but do not by themselves establish why a region or person needs them. Conversely, minimal plot can still support ownership and emergent stories; evaluate the intended form rather than demanding dialogue.
 
 ## Six-dimension judgments
 

@@ -1,5 +1,7 @@
 # Mechanics critique template
 
+When combined with the other lenses, write shared identity, coverage and event evidence once in the parent report. Reference the same event IDs here; do not duplicate the entire playthrough four times.
+
 ## Identity and coverage
 
 Game/build, genre/intended audience, reviewer/session/input method, actual play segments, regions/milestones played, evidence paths, unassessed systems. Distinguish authored/cache/live content and direct control/evidence inspection/source analysis.
@@ -15,6 +17,8 @@ Game/build, genre/intended audience, reviewer/session/input method, actual play 
 | Continuing play | | | | | |
 
 State the tested alternatives. What choice changed outcomes? What was compulsory repetition or waiting? Does an unlock add a new operation/constraint, change a useful ratio, or merely scale the same task?
+
+Distinguish an earned prerequisite from the currency used to pay an unlock. Startup supplies, made items, transferred output and refunds have different provenance; the same achievement can unlock a purchase paid partly from starter stock.
 
 ## Numbers register
 
@@ -39,7 +43,11 @@ Useful formulas, only when the mechanic supports them:
 
 Do not calculate human engagement from these formulas. Collect genuine player comments, return choices and session context where available; distinguish desire from obligation or grind. Avoid a universal weighted score.
 
+Label UI-displayed values, authoritative state samples, active simulation time and wall time explicitly. A one-batch window containing clicks, idle time and capture overhead is not steady-state recipe capacity. Continuous regeneration can make a sampled energy loss differ from the action's exact cost; preserve both rather than forcing them to match.
+
 ## Six-dimension judgments
+
+For target-selection findings include `intended input/target → highlighted target → committed action → consequence`. A wrong assumption or coordinate-helper mistake is not automatically a game defect; check whether the interface communicated the actual target.
 
 Input/game feel; rule/feedback clarity; strategy/agency; progression/reward relevance; economy/pacing; failure/recovery/replay. Give evidence and audience context for each, with unassessed where appropriate.
 

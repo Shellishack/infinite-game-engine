@@ -5,7 +5,7 @@
 - Legacy API preserved; new co-op API is exported through `@infinite-games/engine/server`.
 - SQLite authoritative worlds with transactional actions, receipts, four-player sessions, reconnect tokens, and fixed ticks while players are online.
 - Independent gameplay projects with authored progression loops and project-owned generation schemas.
-- Phaser flat/isometric and Babylon 3D presentations driven by one saved spatial state.
+- Babylon.js flat/isometric orthographic and perspective 3D presentations driven by one saved spatial state. The shared sprite authoring surface prepares textures and uses Babylon meshes, cameras and render loops; no Phaser runtime is required.
 - Separate view mode and generation style; immutable chunk packs, preview acceptance, rollback, validated resources and explicit harness availability.
 - Engine editor/runtime/community skills are separate from game-owned generation skills. Root `gameplay.md` supplies the design contract; `npm run bootstrap` verifies and builds each new game and pins its design, rules, and client sources.
 - Community chunk packages provide a third content source: validated local/LAN or configured remote libraries, immutable downloads, per-game caching, reviewed publishing, and imports that preserve progress. Compatible content preparation tries bootstrap candidates and opted-in community reuse before the harness. New regions receive collision-aware travel entrances.

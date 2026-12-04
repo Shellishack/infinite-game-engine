@@ -32,6 +32,26 @@ Initialization infers starter declarations. Review them: all bootstrap source ha
 
 The build runs the client build and the game's required `engine.project.json` E2E profile, regenerates the bootstrap manifest, and gates packaging with its fingerprint. The dedicated `packaging-fixture` acceptance suite is restricted to the engine test fixture; production games must retain their own supported acceptance profiles. Outputs and failure reports live in `release/<target>/<version>/`. Reports include checksums, tools, source fingerprint and signing/verification status. Native test results are never inferred from compiler success.
 
+## Engine attribution
+
+Edit `src/engine-branding.json` in the engine to change the watermark, display
+name or GitHub URL, then rebuild the engine consumers and their distributables.
+The [optional React home screen](PROJECT-LAYOUT.md#game-home-screen) uses the
+same watermark as the runtime. During gameplay it is available as runtime and
+Babylon scene metadata for inspection. The renderer does not draw it.
+
+The bootstrap manifest records the engine name, watermark, package, version and
+GitHub URL. The packager also writes these values
+into the Electron app's internal package and runtime configuration, its payload
+manifest, and `payload/infinite-games/engine/attribution.json` inside `app.asar`.
+Android embeds them in `infinite-bootstrap.json` and
+`infinite-games/engine/attribution.json` under the packaged web assets. APK and
+AAB packaging verify that the nested attribution file is present.
+
+New Electron wrappers open the exact attribution URL in the system browser.
+For previously initialized wrappers, merge the attribution link handler from
+the current Electron template while preserving game-owned extensions.
+
 ## Runtime modes
 
 Android loads local HTML, bundled portable rules and bootstrap data. `useGameSession` automatically selects the wrapper's local transport for single player. Actions run through `createWorldRuntime` and are acknowledged after IndexedDB commits. Invalid actions and interrupted writes roll back receipts and state. Saves use schema version 1; unsupported versions fail rather than resetting. Rules upgrades require the adapter's existing `upgrade` hook. Visibility changes pause/resume the local clock without simulating background catch-up.
@@ -79,7 +99,7 @@ Custom maker configurations are not silently overwritten. The upgrade command re
 
 Windows signing: `INFINITE_WINDOWS_CERTIFICATE` (private PFX path) and `INFINITE_WINDOWS_CERTIFICATE_PASSWORD`. Apple signing: `INFINITE_APPLE_SIGN_IDENTITY`; notarization additionally uses `INFINITE_APPLE_ID`, `INFINITE_APPLE_PASSWORD`, and `INFINITE_APPLE_TEAM`. Keep them outside tracked files. Missing credentials produce labeled unsigned desktop artifacts; their report never calls them trusted signed releases.
 
-Native QA must cover install/update, airplane-mode cold launch, restart persistence, renderer/input/audio, background/resume and reconnection. Touch readiness and player enjoyment require actual game/device playtesting, not this packaging fixture. New game/UI designs still require the workspace's explicit human visual approval.
+Native QA must cover install/update, airplane-mode cold launch, restart persistence, renderer/input/audio, background/resume and reconnection. Touch readiness and player enjoyment require actual game/device playtesting, not this packaging fixture. New game/UI designs follow the workspace's design-first workflow: select visuals and implement by default, showing designs first and honoring explicit review checkpoints when the developer requests them.
 
 ## Library API
 

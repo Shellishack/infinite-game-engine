@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+import { prototypeProject } from './prototype-project.mjs';
 import {chromium} from '@playwright/test';
 import {createCoopServer} from '../src/co-op-server.js';
 import {loadGameProject} from '../src/project.js';
@@ -8,8 +10,8 @@ import {join,resolve} from 'node:path';
 const args=process.argv.slice(2),option=(name,fallback)=>args.includes(name)?args[args.indexOf(name)+1]:fallback;
 if(args.includes('--minutes'))throw Error('Session time limits were removed. Use scenario completion.');
 const full=args.includes('--full'),coop=args.includes('--co-op');
-const round=option('--round','initial').replace(/[^a-z0-9-]/gi,'-'),project=resolve(import.meta.dirname,'../../infinite-automation');
-const {definition}=await import('../../infinite-automation/game/definition.js');loadGameProject(definition,{projectDir:project});
+const round=option('--round','initial').replace(/[^a-z0-9-]/gi,'-'),project=prototypeProject('infinite-automation');
+const {definition}=await import(pathToFileURL(join(project,'game/definition.js')).href);loadGameProject(definition,{projectDir:project});
 const manifest=JSON.parse(await readFile(join(project,'.bootstrap/game-package.json'),'utf8'));
 const fingerprint=verificationFingerprint(project,manifest.sourceHashes);
 const output=join(project,'test-artifacts/playtests',round+'-'+new Date().toISOString().replace(/[:.]/g,'-'));

@@ -1,6 +1,12 @@
 # Engine code
 
+Engine editing skills must treat gameplay/mechanics, aesthetics/art direction and storytelling as three equally authoritative design pillars. Follow `skills/infinite-game-editor/references/three-pillars.md` before new game/UI implementation or redesign. By default, prepare concrete image concepts or isolated HTML mockups, align them with gameplay/story, select a direction within the developer's request and chain implementation without asking for design approval. Record artifact revision, scope and selection provenance in the game project. If the developer asks to view or review designs first, show them before implementation and honor any requested approval, selection, waiting or design-only checkpoint. If they ask for a preview followed by implementation without a checkpoint, show it and continue. Preserve existing approved references and developer constraints; distinguish agent selection from actual human approval.
+
+Use Babylon.js as the sole shared game rendering engine for 2D, sprite-isometric 2.5D and 3D. See `docs/RENDERING.md`. Keep projection and presentation separate from authoritative game rules; do not introduce another renderer dependency.
+
 After changing playable behavior, follow `docs/PLAYTESTING.md`: acceptance checks, an active browser playtest completed by scenario coverage, without a session deadline, evidence review, and findings for the next development iteration. Do not equate scripted acceptance with a playtest or human enjoyment.
+
+During game development, test UI changes in the running client. Default to Playwright for end-to-end checks, and use Codex Browser, other browser-use tools, or direct Chromium controls for interactive verification. Do not use desktop Computer Use for game UI testing. See [browser testing tools](docs/PLAYTESTING.md#browser-testing-tools).
 
 Packaged skills: `skills/infinite-game-playtest/` captures coverage/evidence; `skills/infinite-game-review/` dispatches three concurrent independent children that load `skills/game-critics/`. Each critic delivers its own report and evidence; validate report completeness and actual play overlap, then retain all three separately from the panel summary and developer triage. Independent review is review-only unless implementation is separately authorized.
 
@@ -8,7 +14,7 @@ Whole-game reviews cover storytelling, quantitative mechanics, aesthetics and co
 
 Engine authoring/runtime/community skills belong in `engine/skills/`. Every game project owns a root `gameplay.md`; harness requests carry that design contract. Shared chunk loading must support bootstrap content, cached/community packages and live generation. Community imports are validated against the recipient's content contract and cannot import live player state or redefine core rules. See `docs/PROJECT-LAYOUT.md` and `docs/COMMUNITY.md`.
 
-This repository is independent from the sibling game repositories. Run tests and Git commands here. Games depend on this package locally via `file:../engine` during development.
+This repository is independent from the game repositories in the workspace's `games/` directory. Run engine tests and Git commands here. Ensoul links to this checkout via `file:../infinite-game-engine`. Workspace games resolve `file:../../engine` through the workspace junction.
 
 Keep the game-facing adapter contract provider-neutral. The engine owns model calls, validated content publication, serialized actions, and saves; adapters own legal gameplay rules. Do not put credentials in browser assets or world saves. `skills/infinite-game-engine/SKILL.md` describes the shared skill entry.
 
@@ -17,3 +23,5 @@ The required bootstrap/runtime boundary is recorded in `docs/BOOTSTRAP-AND-RUNTI
 Engine acceptance profiles must exercise the compiled client and authoritative state before a configured game build or generated candidate is trusted. Automation requires the platformer profile. Preserve the fingerprint-based gate and failed-publication behavior; do not bypass browser failures to mark a build verified.
 
 Server-first architecture: authoritative game logic, persistence and harness execution run in the npm-installable Express engine server, started with `infinite-games serve`. Website clients may connect to a separately configured local/LAN/HTTPS engine. Client prediction is advisory. Preserve origin/access-key checks and keep provider credentials out of browser code. See docs/SERVER-ARCHITECTURE.md.
+
+Use TypeScript for new project code and skill scripts, with Node.js for command-line helpers and tests. Do not add Python helpers to game review skills.

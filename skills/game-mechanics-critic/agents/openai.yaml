@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Mechanics Critic"
+  short_description: "Playable loops, balance and evidence-backed numbers"
+  default_prompt: "Use $game-mechanics-critic to review this game's decisions, progression and measured mechanics."

@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+import { prototypeProject } from './prototype-project.mjs';
 import {chromium} from '@playwright/test';
 import {createCoopServer} from '../src/co-op-server.js';
 import {loadGameProject} from '../src/project.js';
@@ -6,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import assert from 'node:assert/strict';
 
-const project=resolve(import.meta.dirname,'../../infinite-homestead'),{definition}=await import('../../infinite-homestead/game/definition.js');loadGameProject(definition,{projectDir:project});
+const project=prototypeProject('infinite-homestead'),{definition}=await import(pathToFileURL(join(project,'game/definition.js')).href);loadGameProject(definition,{projectDir:project});
 const root=await mkdtemp(join(tmpdir(),'ig-code-ui-'));
 let calls=0;
 const harness={capabilities:['logic','behavior'],async generate(input){calls++;if(input.context.stage==='agent-behavior')return {source:'export function run(ctx,sdk){sdk.intent({kind:"say",text:"We can build this village together"});if(ctx.agent.x<9)sdk.intent({kind:"move",dx:1,dz:0});}'};

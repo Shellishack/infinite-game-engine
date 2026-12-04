@@ -2,11 +2,12 @@ import {parseArgs} from 'node:util';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {startEngineServer} from './server-runtime.js';
+import {engineAttribution} from './engine-attribution.js';
 
 export async function runCli(argv=process.argv.slice(2)){
  if(argv[0]==='package')return (await import('./packaging-cli.js')).runPackagingCli(argv.slice(1));
  const {values,positionals}=parseArgs({args:argv,allowPositionals:true,options:{project:{type:'string'},host:{type:'string'},port:{type:'string'},data:{type:'string'},public:{type:'string'},library:{type:'string'},'allow-origin':{type:'string',multiple:true},'token-file':{type:'string'},'trust-proxy':{type:'string'},help:{type:'boolean',short:'h'},version:{type:'boolean'}}});
- if(values.version){console.log('Infinite Games engine 0.2.0');return;}
+ if(values.version){console.log(`${engineAttribution.name} ${engineAttribution.version}`);return;}
  if(values.help||!positionals.length){console.log('Usage: infinite-games serve --project <game-folder> [--port 8793] [--host 127.0.0.1]\n\nOptions: --data <folder> --public <client-build> --library <folder>\n         --allow-origin <exact-client-origin> (repeatable)\n         --token-file <access-key-file> --trust-proxy <trusted-IP-or-subnet>\n\nGame logic, saves and generation run on this server. Browser clients may be hosted separately.\nRemote binding requires INFINITE_SERVER_TOKEN or --token-file (24+ characters).');return;}
  if(positionals[0]!=='serve'||positionals.length!==1)throw Error('Expected the serve command');
  const host=values.host||process.env.HOST||'127.0.0.1',accessKey=values['token-file']?readFileSync(resolve(values['token-file']),'utf8').trim():process.env.INFINITE_SERVER_TOKEN||'';

@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+import { prototypeProject } from './prototype-project.mjs';
 import {chromium} from '@playwright/test';
 import {createCoopServer} from '../src/co-op-server.js';
 import {loadGameProject} from '../src/project.js';
@@ -5,7 +7,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import assert from 'node:assert/strict';
-const project=resolve(import.meta.dirname,'../../infinite-automation'),{definition}=await import('../../infinite-automation/game/definition.js');loadGameProject(definition,{projectDir:project});
+const project=prototypeProject('infinite-automation'),{definition}=await import(pathToFileURL(join(project,'game/definition.js')).href);loadGameProject(definition,{projectDir:project});
 const root=await mkdtemp(join(tmpdir(),'ig-platformer-')),service=createCoopServer({definition,root:join(root,'world'),publicDir:resolve(project,'dist'),libraryRoot:join(root,'library'),communityUrl:'',host:'127.0.0.1',port:0,harness:{capabilities:[]}}),browser=await chromium.launch({channel:'chrome',headless:true});
 async function wait(check,message){for(let i=0;i<250;i++){if(check())return;await new Promise(r=>setTimeout(r,20));}throw Error(message);}
 try{

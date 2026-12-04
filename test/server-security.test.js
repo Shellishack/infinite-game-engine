@@ -5,6 +5,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {WebSocket} from 'ws';
 import {createCoopServer} from '../src/co-op-server.js';
+import {canonicalOrigins,originAllowed} from '../src/server-security.js';
+test('packaged-app origins require an explicit exact allowlist; opaque and file origins stay rejected',()=>{const allowed=canonicalOrigins(['deadledger://app','https://localhost']);assert(originAllowed('deadledger://app','127.0.0.1:8798',allowed));assert(!originAllowed('deadledger://app','127.0.0.1:8798'));assert(!originAllowed('deadledger://other','127.0.0.1:8798',allowed));assert(!originAllowed('null','127.0.0.1:8798',allowed));for(const value of ['file:///','data:text/plain,test','deadledger://app/path','deadledger://user:pass@app'])assert.throws(()=>canonicalOrigins([value]));});
 const definition={id:'security',rulesVersion:1,adapter:{initial:()=>({regions:[{id:'home'}],entities:[]}),act(){}}};
 test('Express server enforces access keys, exact origins, JSON limits and WS authority',async()=>{
  const root=await mkdtemp(join(tmpdir(),'ig-secure-')),key='fixture-server-access-key-123456',origin='http://127.0.0.1:5173',service=createCoopServer({definition:{...definition,clientRuleProtocol:2},root,publicDir:root,libraryRoot:join(root,'library'),host:'127.0.0.1',port:0,accessKey:key,allowedOrigins:[origin]});

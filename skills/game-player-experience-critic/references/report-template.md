@@ -1,5 +1,7 @@
 # Subjective player-experience critique template
 
+For a combined review reuse the parent identity, coverage and event IDs; add authentic respondent context rather than duplicating the entire progression history.
+
 ## Who, context and coverage
 
 Actual respondent/reviewer, known genre familiarity/preferences, platform/input/context, played scope and build. Do not infer personal traits or claim synthetic personas are recruited people. Label direct human experience, automated control plus analyst opinion and evidence-only review separately.

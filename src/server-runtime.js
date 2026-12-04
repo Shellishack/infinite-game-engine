@@ -16,3 +16,31 @@ export async function startEngineServer({projectDir=process.cwd(),port,host='127
  const service=createCoopServer({definition,root:data,publicDir:resolve(publicDir||resolve(root,'dist')),libraryRoot:libraryRoot||process.env.INFINITE_COMMUNITY_DIRECTORY||defaultLibrary,port:port??config.server?.port??8793,host,harness,allowedOrigins,accessKey,trustProxy});
  try{const address=await service.start();return {service,address,definition,chunks};}catch(error){await service.close();throw error;}
 }
+
+export class EngineServer {
+  #running;
+  #closing;
+
+  constructor(options) {
+    this.options = options;
+  }
+
+  start() {
+    if (this.#closing) return this.#closing.then(() => this.start());
+    this.#running ??= startEngineServer(this.options).catch(error => {
+      this.#running = undefined;
+      throw error;
+    });
+    return this.#running;
+  }
+
+  close() {
+    if (!this.#running) return this.#closing ?? Promise.resolve();
+    const running = this.#running;
+    this.#running = undefined;
+    this.#closing = running.then(({ service }) => service.close(), () => {}).finally(() => {
+      this.#closing = undefined;
+    });
+    return this.#closing;
+  }
+}

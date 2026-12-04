@@ -1,0 +1,15 @@
+# Android UI and audio verification lessons
+
+Asset quality is a separate issue from playback compatibility. Follow [sound sourcing guidance](../../infinite-game-ui/references/sound-effects.md): use licensed media or a dedicated audio model, never LLM-authored WAV synthesis. Include source/license records in the package and verify the new bytes in the delivered APK.
+
+Deadledger's first APK contained all 11 authored WAV files and passed build/signature/identity checks plus landscape Chromium touch emulation. The developer still reported missing sound. The original tests had not checked audio decoding, scheduling or audible Android playback; packaging success had been reported too broadly.
+
+Investigation found dropped-event paths while AudioContext was resuming/decoding, a Sound toggle that did not unlock the context, and an initial event-history sentinel that could skip the first event batch. Version 0.1.1 corrected those paths and configured WebView media playback without the default user-gesture restriction. All 11 APK clips matched source bytes; touch emulation decoded all 11 and started gun/explosion/reload/growl sources through normal controls. No device was connected, so neither the exact cause on the reported phone nor audible Android output was confirmed. This is a compatibility correction with bounded evidence, not a universal diagnosis for silent audio.
+
+When investigating silence, inspect the actual delivered APK and version, not only `public/` or staged assets. Verify expected audio files/bytes, resource URLs, fetch/decode errors, saved mute/volume, context state and the normal event-to-playback path. Test first interaction, explicit unmute and resume after backgrounding. Resume audio in a valid gesture; await readiness for recent effects rather than silently dropping all suspended-context events. Avoid a backlog of stale sounds. Retry failed loads if appropriate. Read the project's WebView and audio configuration before changing gesture policy; native relaxation is appropriate for intentional game SFX, not blanket autoplay on unrelated web content.
+
+Use three separate claims: assets bundled, decoded/scheduled in the tested runtime, and audibly heard on the named device. Source starts or diagnostic counters prove scheduling only. If listening/device access is unavailable, state that limitation and preserve it in the report. Update tests to cover the previously omitted path rather than merely rebuilding the same package.
+
+A fixed desktop viewport with WebView overview fitting shrinks text and controls. For a material phone HUD redesign, use [mobile UI guidance](../../infinite-game-ui/references/mobile-layout.md) and the existing design-approval gate before changing production layout. Device-width, safe-area and orientation decisions should follow that approved design.
+
+For fixes shipped as updates, increment the Android versionCode, retain app ID and signing key, and test upgrade-over-existing-install/save preservation when a device is available. Link the new artifact clearly so the developer does not reinstall the stale APK. Keep signing secrets out of logs, evidence and bundles.
