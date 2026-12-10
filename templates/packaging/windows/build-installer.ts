@@ -29,7 +29,8 @@ export async function buildAtlasInstaller({appDirectory,outputDirectory,config}:
   const manifest:InstallerManifest={format:'infinite-games-atlas-setup',version:1,appId:config.appId,name:config.name,appVersion:config.appVersion,executable,files};
   await writeFile(join(root,'setup-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
   const outputRoot=resolve(outputDirectory);await mkdir(outputRoot,{recursive:true});
-  const filename=`${config.appId}-${config.appVersion}-Infinity-Atlas-Setup.exe`,output=join(outputRoot,filename),icon=join(__dirname,'windows-ui/assets/atlas.ico');
+  const filename=`${config.appId}-${config.appVersion}-Infinity-Atlas-Setup.exe`,output=join(outputRoot,filename);
+  const icon=config.icons?.desktop?.endsWith('.ico')?join(__dirname,'payload',config.icons.desktop):join(__dirname,'windows-ui/assets/atlas.ico');
   const script=join(__dirname,'atlas-installer.nsi');
   const getParameters='$'+'{GetParameters}';
   const text=`Unicode true\n!include "FileFunc.nsh"\nName "${quoted(config.name)} — Infinite Games"\nOutFile "${quoted(output)}"\nIcon "${quoted(icon)}"\nRequestExecutionLevel user\nSilentInstall silent\nSetCompressor /SOLID lzma\nVIProductVersion "${config.appVersion}.0"\nVIAddVersionKey "ProductName" "${quoted(config.name)} — Infinity Atlas Setup"\nVIAddVersionKey "CompanyName" "Infinite Games"\nVIAddVersionKey "FileDescription" "Manual install, repair and uninstall"\nVIAddVersionKey "FileVersion" "${config.appVersion}"\nVar Arguments\nSection\n InitPluginsDir\n SetOutPath "$PLUGINSDIR\\payload"\n File /r "${quoted(root)}\\*.*"\n ${getParameters} $Arguments\n ExecWait '"$PLUGINSDIR\\payload\\${quoted(executable)}" --infinite-setup --setup-exe="$EXEPATH" $Arguments' $0\n SetErrorLevel $0\nSectionEnd\n`;

@@ -31,7 +31,9 @@ app.whenReady().then(async()=>{
     const headers=new Headers(request.headers);headers.set('Authorization','Bearer '+accessKey);
     return net.fetch(endpoint+url.pathname+url.search,{method:request.method,headers,body:['GET','HEAD'].includes(request.method)?undefined:await request.arrayBuffer(),bypassCustomProtocolHandlers:true});
   });
-  window=new BrowserWindow({width:1280,height:800,title:config.name,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  const icon=config.icons?.window && path.join(__dirname,'payload',config.icons.window);
+  if(icon && process.platform==='darwin')app.dock.setIcon(icon);
+  window=new BrowserWindow({width:1280,height:800,title:config.name,icon,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
   window.webContents.setWindowOpenHandler(({url})=>{
     if(url===config.engineAttribution?.githubUrl) shell.openExternal(url).catch(error=>console.error(error.message));
     return {action:'deny'};

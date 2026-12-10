@@ -1,0 +1,10 @@
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    project.pluginManager.withPlugin('com.android.application') {
+        def android = project.extensions.getByName('android')
+        def branding = project.layout.buildDirectory.dir('generated/infinite-branding/res')
+        android.buildTypes.configureEach { buildType ->
+            android.sourceSets.maybeCreate(buildType.name).res.srcDir(branding)
+        }
+    }
+}

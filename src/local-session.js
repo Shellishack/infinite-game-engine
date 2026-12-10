@@ -4,7 +4,7 @@ import {contentRequest, publishLocalContent, LOCAL_CONTENT_FORMAT} from './local
 import {codeHash} from './code-runtime.js';
 
 /** Local authority, not prediction. All changes are acknowledged only after durable commit. */
-export async function createLocalSessionTransport({definition, persistence, generation, fetchResource = globalThis.fetch, locks = globalThis.navigator?.locks}) {
+export async function createLocalSessionTransport({definition, persistence, generation, simulate = true, fetchResource = globalThis.fetch, locks = globalThis.navigator?.locks}) {
   rule(definition?.adapter, 'Offline play requires a portable game definition');
   persistence ??= await openLocalWorldStore(definition.id);
   const store = createMemoryWorldStore(await persistence.list());
@@ -99,7 +99,7 @@ export async function createLocalSessionTransport({definition, persistence, gene
   const online = () => {void retryGeneration().catch(error => notify({type:'error', message:error.message}));};
   const pause = () => {clearInterval(timer); timer = null;};
   let ticking=false;
-  const play = () => {if (timer || closing || !session) return;const step=definition.simulationStep||.1;let previous=performance.now();timer = setInterval(() => {
+  const play = () => {if (!simulate || timer || closing || !session) return;const step=definition.simulationStep||.1;let previous=performance.now();timer = setInterval(() => {
     if(ticking||closing)return;ticking=true;const now=performance.now(),elapsed=(now-previous)/1000,due=Math.max(1,Math.floor(elapsed/step)),count=Math.min(5,due);previous=now-Math.max(0,elapsed-due*step)*1000;
     void serialize(() => runtime.tick(session.worldId,step,count)).then(() => {notify({type:'world', world:snapshot(), acknowledged:[]});prefetch();}).catch(error => {pause(); notify({type:'error', message:error.message});}).finally(()=>{ticking=false;});
   }, step*1000);};

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./packaging": "./src/packaging.js",
+    "./branding": "./src/branding.js",
     "./packaged-server": "./src/packaged-server.js",
     "./local-session": "./src/local-session.js",
     "./local-generation": "./src/local-generation.js",

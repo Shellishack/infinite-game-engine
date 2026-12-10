@@ -23,12 +23,38 @@ npx infinite-games package build --target electron --profile release
 | `buildCommand` | Trusted local argv array, default `["npm","run","build"]`; no shell interpolation |
 | `clientOutput`, `rulesEntry` | Compiled client directory and definition module exporting `definition` |
 | `content`, `serverFiles` | Explicit project-relative redistributable files/directories |
-| `icons` | Approved project-relative branding paths; `desktop` is the Electron icon |
+| `icons` | Legacy project-relative icon paths. Prefer the shared game branding configuration below. |
 | `engineEndpoint` | Optional public HTTPS generation service URL, without secrets |
 | `android.format` | `apk` default, or `aab` |
 | `electron.platform` | Optional constraint matching the current OS |
 
-Initialization infers starter declarations. Review them: all bootstrap source hashes and chunks must be included, as must the compiled client. Never declare whole-project `.`. Symlinks, traversal, private credential files, developer data and saves are rejected. Source metadata is not proof of redistribution rights: use only assets whose ownership/license permits release. Application icons are optional; default platform branding is not a claim of approved final product art. Android-specific resource customization stays in the initialized Android project.
+Initialization infers starter declarations. Review them: all bootstrap source hashes and chunks must be included, as must the compiled client. Never declare whole-project `.`. Symlinks, traversal, private credential files, developer data and saves are rejected. Use assets whose ownership or license permits release.
+
+### Shared game branding
+
+Set `branding` in `engine.project.json`:
+
+```json
+{
+  "branding": {
+    "directory": "public/brand",
+    "icon": "game-logo.png",
+    "androidBackground": "#fff1dc"
+  }
+}
+```
+
+Put one square PNG (256 to 2048 pixels) in that directory. Register the web build plugin in `vite.config.ts`:
+
+```ts
+import { gameBrandingPlugin } from '@infinite-games/engine/branding';
+
+export default { plugins: [gameBrandingPlugin()] };
+```
+
+Vite serves the PNG from the public directory and publishes it as the favicon. Use `%GAME_BRAND_ICON%` to reference the same image in HTML. Engine package builds verify that the compiled client includes the source icon. Electron derives the platform application icon from the PNG and uses the PNG for its window. Existing Electron wrappers can pass `config.icons.window` from the packaged payload to `BrowserWindow` as the window icon. The Capacitor package build generates Android launcher images for all five densities and adaptive icons under Gradle's ignored build directory. Use `infinite-games package build --target android` to build with the shared icon. The optional Android background color defaults to white.
+
+Games without `branding` keep their existing icon configuration.
 
 The build runs the client build and the game's required `engine.project.json` E2E profile, regenerates the bootstrap manifest, and gates packaging with its fingerprint. The dedicated `packaging-fixture` acceptance suite is restricted to the engine test fixture; production games must retain their own supported acceptance profiles. Outputs and failure reports live in `release/<target>/<version>/`. Reports include checksums, tools, source fingerprint and signing/verification status. Native test results are never inferred from compiler success.
 

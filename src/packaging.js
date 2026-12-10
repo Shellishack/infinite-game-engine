@@ -6,6 +6,7 @@ import {spawn} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
 import {buildGamePackage} from './project.js';
 import {engineAttribution} from './engine-attribution.js';
+import {readProjectBranding, brandingWebPath, writeElectronBranding, writeAndroidBranding} from './branding.js';
 import {verifyProjectBuild, requireVerification,runBrowserVerification} from './verification.js';
 import {createWorldRuntime} from './core.js';
 import {createMemoryWorldStore} from './local-store.js';
@@ -74,6 +75,7 @@ export async function readPackagingConfig(projectDir) {
   rule(Number.isInteger(config.androidVersionCode) && config.androidVersionCode > 0 && config.androidVersionCode <= 2100000000, 'Invalid Android version code');
   rule(Array.isArray(config.buildCommand) && config.buildCommand.length && config.buildCommand.every(a => typeof a === 'string'), 'buildCommand must be an argv array');
   rule(Array.isArray(config.content) && Array.isArray(config.serverFiles), 'Declare content and serverFiles explicitly');
+  rule(config.clientRunsLocal===undefined||typeof config.clientRunsLocal==='boolean','clientRunsLocal must be true or false');
   for(const path of [config.clientOutput,config.rulesEntry,...config.content,...config.serverFiles,...Object.values(config.icons || {})]) inside(root,path);
   if(config.engineEndpoint) {const endpoint = new URL(config.engineEndpoint); rule(endpoint.protocol === 'https:' && !endpoint.username && !endpoint.password && !endpoint.search && !endpoint.hash, 'Default engine endpoint must be HTTPS without credentials');}
   return config;
@@ -243,11 +245,16 @@ async function preparePayload(root, config, destination, target) {
     await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/installer-renderer.ts')],outfile:join(packaging,'windows-ui/installer-renderer.js'),bundle:true,platform:'browser',format:'iife',target:'es2022',nodePaths,logLevel:'warning'});
     await esbuild.build({entryPoints:[join(engineRoot,'templates/packaging/windows/build-installer.ts')],outfile:join(packaging,'windows-builder.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,external:['app-builder-lib/*'],logLevel:'warning'});
     await run(process.execPath,[join(packaging,'windows-builder.cjs'),'--icon'],{cwd:packaging});
-    await esbuild.build({entryPoints:[join(root,config.rulesEntry)],outfile:join(destination,'rules.bundle.mjs'),bundle:true,platform:'node',format:'esm',target:'node22',nodePaths,logLevel:'warning'});
-    await esbuild.build({entryPoints:[join(packaging,'server.mjs')],outfile:join(packaging,'server.bundle.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,alias:{'@infinite-games/engine/packaged-server':join(engineRoot,'src/packaged-server.js')},external:['electron','@playwright/test'],define:{'import.meta.dirname':'__dirname'},logLevel:'warning'});
+    if(config.clientRunsLocal)await rm(join(packaging,'server.bundle.cjs'),{force:true});
+    else {
+      await esbuild.build({entryPoints:[join(root,config.rulesEntry)],outfile:join(destination,'rules.bundle.mjs'),bundle:true,platform:'node',format:'esm',target:'node22',nodePaths,logLevel:'warning'});
+      await esbuild.build({entryPoints:[join(packaging,'server.mjs')],outfile:join(packaging,'server.bundle.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',nodePaths,alias:{'@infinite-games/engine/packaged-server':join(engineRoot,'src/packaged-server.js')},external:['electron','@playwright/test'],define:{'import.meta.dirname':'__dirname'},logLevel:'warning'});
+    }
     const staged=await collectPackageFiles(destination,await readdir(destination));
     const digests=Object.fromEntries(await Promise.all([...staged].map(async([path,file])=>[path,hash(await readFile(file))])));
     await writeJson(join(destination,'packaged-manifest.json'),{version:1,appId:config.appId,clientOutput:config.clientOutput,engine:engineAttribution,acceptance:manifest.endToEnd,files:digests,definition:metadata});
+  } else if(config.clientRunsLocal) {
+    await writeEngineAttribution(join(packaging,'www'));
   } else {
     const entry=join(packaging,'offline-entry.mjs');
     await writeFile(entry,`import {definition} from ${JSON.stringify(join(root,config.rulesEntry).replaceAll('\\','/'))};\nimport {configurePackagedRuntime} from ${JSON.stringify(join(engineRoot,'client/packaged-runtime.js').replaceAll('\\','/'))};\nconst metadata = await fetch('./infinite-bootstrap.json').then(r=>r.json());\nawait configurePackagedRuntime({definition:{...definition,...metadata},engineEndpoint:${JSON.stringify(config.engineEndpoint)}});\n`);
@@ -282,13 +289,20 @@ export async function buildPackage({projectDir=process.cwd(),target,profile='rel
   const output=join(root,'release',target,config.appVersion);let report={format:'infinite-games-package-report',version:1,target,profile,platform:process.platform,arch:target==='android'?'universal':arch,appId:config.appId,appVersion:config.appVersion,artifacts:[],verification:{},tools:PACKAGING_TOOLS,completed:false};
   try {
     rule((await json(join(directory,'template.json'))).version===PACKAGING_TEMPLATE_VERSION,'Initialize or explicitly upgrade the native wrapper');
+    const branding=readProjectBranding(root);
     const doctor=await checkPackagingEnvironment({projectDir:root,target});rule(doctor.passed,doctor.checks.filter(c=>!c.passed).map(c=>c.name+': '+c.detail).join('\n'));report.environment=doctor;
     const [command,...args]=config.buildCommand;
     if(command==='npm') await npm(args,{cwd:root});else await run(command,args,{cwd:root});
+    if(branding) {
+      const iconPath=brandingWebPath(branding,join(root,'public'));
+      const builtIcon=inside(inside(root,config.clientOutput),iconPath);
+      rule(existsSync(builtIcon) && branding.bytes.equals(await readFile(builtIcon)), 'Web build must include the configured game branding icon: '+iconPath);
+    }
     if(target==='android') {const www=join(directory,'www');if(existsSync(www))await rm(www,{recursive:true,force:true});await copyTree(inside(root,config.clientOutput),www);}
     const prepared=await preparePayload(root,config,join(directory,'payload'),target);report.contentFingerprint=prepared.fingerprint;report.verification.acceptance=prepared.manifest.endToEnd;
     const nativePkg=await json(join(directory,'package.json'));nativePkg.version=config.appVersion;nativePkg.productName=config.name;nativePkg.engineAttribution=engineAttribution;await writeJson(join(directory,'package.json'),nativePkg);
-    await writeJson(join(directory,'runtime-config.json'),{appId:config.appId,name:config.name,appVersion:config.appVersion,clientOutput:config.clientOutput,icons:config.icons,engineEndpoint:config.engineEndpoint,engineAttribution,electron:config.electron || {}});
+    const icons=branding && target==='electron' ? await writeElectronBranding(branding,join(directory,'payload')) : config.icons || {};
+    await writeJson(join(directory,'runtime-config.json'),{appId:config.appId,name:config.name,appVersion:config.appVersion,clientOutput:config.clientOutput,icons,engineEndpoint:config.engineEndpoint,engineAttribution,electron:config.electron || {}});
     await mkdir(output,{recursive:true});
     if(target==='electron') {
       if(process.platform==='win32')rule((await json(join(directory,'template.json'))).windowsInstaller==='infinity-atlas-v1','Run infinite-games package upgrade --target electron to replace the legacy Squirrel installer');
@@ -317,11 +331,13 @@ export async function buildPackage({projectDir=process.cwd(),target,profile='rel
     } else {
       const capConfig=await json(join(directory,'capacitor.config.json'));rule(!capConfig.server?.url,'Remote application URLs cannot provide offline play');capConfig.appId=config.appId;capConfig.appName=config.name;await writeJson(join(directory,'capacitor.config.json'),capConfig);
       await run(process.execPath,[join(directory,'node_modules/@capacitor/cli/bin/capacitor'),'sync','android'],{cwd:directory});
+      if(branding)await writeAndroidBranding(branding,join(directory,'android/app/build/generated/infinite-branding/res'));
       const gradle=join(directory,'android/app/build.gradle');let build=await readFile(gradle,'utf8');build=build.replace(/versionCode\s+\d+/,`versionCode ${config.androidVersionCode}`).replace(/versionName\s+"[^"]+"/,`versionName "${config.appVersion}"`);await writeFile(gradle,build);
       const requested=format || config.android?.format || 'apk';rule(['apk','aab'].includes(requested),'Android format must be apk or aab');rule(profile==='release'||requested==='apk','Debug output supports APK only');
       const task=profile==='debug'?'assembleDebug':requested==='apk'?'assembleRelease':'bundleRelease';
       const android=join(directory,'android');
-      if(process.platform==='win32') await run('cmd.exe',['/d','/c','gradlew.bat',task],{cwd:android});else await run('sh',['./gradlew',task],{cwd:android});
+      const gradleArgs=branding?['-I',join(engineRoot,'templates/packaging/android/branding.init.gradle'),task]:[task];
+      if(process.platform==='win32') await run('cmd.exe',['/d','/c','gradlew.bat',...gradleArgs],{cwd:android});else await run('sh',['./gradlew',...gradleArgs],{cwd:android});
       const tools=join(sdkRoot(),'build-tools/36.0.0'), suffix=process.platform==='win32'?'.bat':'';
       const original=join(android,requested==='aab'?'app/build/outputs/bundle/release/app-release.aab':`app/build/outputs/apk/${profile}/app-${profile}${profile==='release'?'-unsigned':''}.apk`);
       const final=join(output,`${config.appId}-${config.appVersion}-${profile}.${requested}`);
@@ -338,7 +354,7 @@ export async function buildPackage({projectDir=process.cwd(),target,profile='rel
         const verify=['verify','--verbose','--print-certs',final];
         const verified=process.platform==='win32'?await run('cmd.exe',['/d','/c',join(tools,'apksigner.bat'),...verify],{capture:true}):await run(join(tools,'apksigner'),verify,{capture:true});report.verification.signature=verified;
         const badging=await run(join(tools,'aapt'+(process.platform==='win32'?'.exe':'')),['dump','badging',final],{capture:true});rule(badging.includes(`name='${config.appId}'`)&&badging.includes(`versionCode='${config.androidVersionCode}'`)&&badging.includes(`versionName='${config.appVersion}'`),'APK identity/version mismatch');report.verification.identity=true;
-        const listing=await run(join(tools,'aapt'+(process.platform==='win32'?'.exe':'')),['list',final],{capture:true});rule(listing.includes('assets/public/index.html')&&listing.includes('assets/public/infinite-offline.js'),'Offline assets missing from APK');report.verification.bundledResources=true;
+        const listing=await run(join(tools,'aapt'+(process.platform==='win32'?'.exe':'')),['list',final],{capture:true});rule(listing.includes('assets/public/index.html')&&(config.clientRunsLocal||listing.includes('assets/public/infinite-offline.js')),'Offline assets missing from APK');report.verification.bundledResources=true;
         rule(listing.split(/\r?\n/).includes(`assets/public/${engineMetadataPath}`),'Engine attribution missing from APK');report.verification.engineAttribution=true;
         if(verifyInstall){await run(join(sdkRoot(),'platform-tools/adb'+(process.platform==='win32'?'.exe':'')),['install','-r',final]);report.verification.installation=true;}else report.verification.installation='not-run: use --verify-install with a connected device';
       } else {const verified=await run(javaTool('jarsigner'),['-J-Duser.language=en','-verify',final],{capture:true});rule(verified.includes('jar verified.'),'AAB signature verification failed');report.verification.signature=true;report.verification.installation='AAB requires device APK generation/store testing';}
