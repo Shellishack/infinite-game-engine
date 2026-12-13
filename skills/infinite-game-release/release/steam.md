@@ -1,0 +1,4 @@
+# Steam release workflow
+
+- Verify the Steam App ID, depots, launch options and branch. Upload through [SteamPipe](https://partner.steamgames.com/doc/sdk/uploading), record the Build ID and validate installation and launch from the intended Steam branch. Prepare store copy, capsules, real gameplay screenshots, supported platforms, pricing and any applicable surveys or disclosures.
+- Check onboarding, permissions and the store and build review checklists. Submit the store page for review before submitting the build. Both require approval before release. Keep the public privacy-policy URL available for the game and link it from appropriate support or listing surfaces when applicable. Verify both review states and use the applicable release control when authorized. [Steamworks release process](https://partner.steamgames.com/doc/store/releasing)

@@ -206,7 +206,11 @@ async function preparePayload(root, config, destination, target) {
   const manifest = buildGamePackage(root,{verifyOnly:true});
   rule(resolve(root,config.rulesEntry)===resolve(root,manifest.entrypoints.rules),'Packaging rulesEntry must match the engine acceptance rules entry');
   const project = await json(join(root,'engine.project.json'));rule(project.e2e,'Packaging requires an engine acceptance profile');
-  await verifyProjectBuild(root,manifest);manifest.endToEnd=requireVerification(root,manifest,project.e2e);
+  try {manifest.endToEnd=requireVerification(root,manifest,project.e2e);}
+  catch {
+    await verifyProjectBuild(root,manifest);
+    manifest.endToEnd=requireVerification(root,manifest,project.e2e);
+  }
   await mkdir(join(root,'.bootstrap'),{recursive:true});await writeJson(join(root,'.bootstrap/game-package.json'),manifest);
   const files = await collectPackageFiles(root,[config.clientOutput,...config.content,...config.serverFiles,...Object.values(config.icons||{})]);
   // All bootstrap inputs must survive relocation or loadGameProject will reject them.

@@ -1,6 +1,6 @@
 ---
 name: infinite-game-ui
-description: Design and implement theme-specific game HUDs, menus, shops, upgrade selection and results screens. Use during Infinite Games bootstrap or when an interface feels generic or does not match its world and art references.
+description: Create or visually update player-facing Infinite Games UI, from HUDs and menus to individual panels and buttons. Generate production artwork with ImageGen and integrate it into the game client.
 ---
 
 # Game UI art direction
@@ -17,11 +17,16 @@ Write a game-owned `UI.md` with palette tokens, typography roles/fallbacks, spac
 
 ## Build the identity
 
+1. Check the game's approved UI assets for reusable artwork. For missing artwork, use ImageGen to generate separate production images for the themed surfaces, frames, icons, stickers or other illustrations the design needs. This applies to new components in existing screens as well as full redesigns. Request transparent layers or blank label areas where the artwork sits behind interactive controls.
+2. Save the selected assets in the game project's packaged asset directory, record their prompts and paths, and reference them from the playable UI. A concept image alone is insufficient. Use CSS and native controls for responsive layout, live text and numbers, hit targets, focus and state feedback. Avoid CSS gradients, pseudo-elements or hand-drawn SVG as substitutes for missing theme artwork. Routine layout or behavior fixes can reuse the existing visuals.
+3. If ImageGen is unavailable or produces no usable result, reuse approved artwork where possible. State which assets are pending and continue with functional controls within the authorized scope. Follow any explicit developer instruction to use a different art source or treatment.
+
 Give every actionable button an activation sound and use distinct gameplay cues where audio helps players understand the outcome. Start with theme-appropriate chill lo-fi for background music when it fits. Follow the [game audio guidance](references/sound-effects.md) for cue design, licensed or model-generated sources, mixing and listening checks.
 
 - Own tokens, components and assets in the game client. Shared services must not impose a universal decorative skin.
 - Match structure to the task: stock/capacity/price columns for a supply ledger, physical cards for upgrades, sparse resource displays for combat. Plain action labels and numerical effects take priority over flavor text.
 - Use generated or approved game-owned art for in-game buttons, with a live label underneath and art for applicable interaction states. Follow [illustrated game buttons](references/illustrated-buttons.md). Keep controls and labels accessible in HTML or the project's native controls.
+- For HUD and menu icons, prefer game-owned PNG or WebP assets over inline or programmatically drawn SVG. Reuse matching art from the game's assets, or generate missing icons to fit the selected style.
 - Design primary, secondary, disabled, selected, loading, empty, warning and unaffordable states. Show quantities, prices and resulting effects explicitly.
 - Keep implementation diagnostics subordinate. Give gameplay information the strongest hierarchy.
 - Preserve keyboard focus, readable contrast, adequate targets, reduced motion, compact-window reflow and scrollable dialogs. Respect the game's pause/input-capture rules. Decorative HUD layers must not intercept gameplay input.
@@ -35,7 +40,7 @@ Bootstrap authoring may generate trusted client code which passes normal build/r
 
 Build the actual client. Use the [browser testing workflow](../../docs/PLAYTESTING.md#browser-testing-tools) for changed UI during development. Default to Playwright end-to-end testing and use Codex Browser, other browser-use tools, or direct Chromium controls for interactive inspection. Do not use desktop Computer Use. Inspect screenshots at desktop and compact sizes, exercise changed controls and keyboard focus, and check disabled, empty, error and low-resource states. Label fixture-only checks separately from normal gameplay. Follow the game's playtest/review requirements at playable milestones.
 
-Fix clipping, unreadable HUD information and input/focus regressions before delivery. Retain evidence, tokens and the visual contract, linking this skill from game instructions. Report coverage limits and distinguish interface work from unfinished art/mechanics.
+Fix clipping, unreadable HUD information and input/focus regressions before delivery. Verify that the packaged images load and appear in the running UI at their intended sizes. Retain evidence, tokens and the visual contract, linking this skill from game instructions. Report coverage limits and distinguish interface work from unfinished art/mechanics.
 
 ## Shared game controls
 

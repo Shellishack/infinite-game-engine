@@ -1,6 +1,6 @@
 ---
 name: infinite-game-release
-description: Prepare, submit, publish, or monitor an Infinite Games release on Google Play, Apple App Store, or Steam. Use for release artifacts, store listings, public privacy policies, developer declarations, and store review handoffs.
+description: Prepare, submit, publish, or monitor an Infinite Games release on Google Play, Apple App Store, Steam, or itch.io. Use for release artifacts, store listings, public privacy policies, developer declarations, and store review handoffs.
 ---
 
 # Release an Infinite Games game
@@ -15,7 +15,16 @@ Read the game's `AGENTS.md` and any existing release records. Work from the game
 
 ## Submit and verify
 
-Use the [storefront workflows](references/storefronts.md) and current official docs for the selected platform. Prefer the store's supported API or upload tool for repeatable operations, then use the authenticated store console for steps that need it. Reconcile existing drafts and uploaded builds by app ID, version and track before retrying. Use the correct existing listing for an update.
+Read the selected platform's workflow alongside its current official docs.
+
+- [Google Play](release/google-play.md)
+- [Apple App Store](release/apple-app-store.md)
+- [Steam](release/steam.md)
+- [itch.io](release/itch-io.md)
+
+Prefer the store's supported API or upload tool for repeatable operations, then use the authenticated store console for steps that need it. Reconcile existing drafts and uploaded builds by app ID, version and track before retrying. Use the correct existing listing for an update.
+
+For future Google Play releases, use the game's GitHub Actions release workflow by default. A push of an authorized release tag should build, sign and submit the bundle from a GitHub-hosted runner using credentials stored in a GitHub Actions environment. If automation is missing, set it up as part of release preparation. Use Play Console for store steps that require it and verify the resulting status there. Follow the [Google Play CI/CD workflow](release/google-play.md#google-play-cicd).
 
 Own the technical review even when another agent authored the code. Inspect the release source, resolved dependencies, enabled services, packaged permissions and behavior yourself. Answer evidence-backed store fields under the existing release authorization, without asking the developer to confirm technical facts the build establishes. Keep the supporting evidence in the release record.
 
@@ -27,6 +36,6 @@ Immediately before submission, verify the app identity, selected build, destinat
 
 For ClayPulse public Google Play releases, target every country and region Play Console offers on the Production track, including Rest of World, unless the developer specifies narrower availability. Check for any markets Google blocks and verify when the targeting goes live. Keep the developer's chosen Managed Publishing setting and any separately configured private test targeting in place.
 
-For a Google Play handoff to human review, follow the [verified post-submission sequence](references/storefronts.md#google-play-automated-checks-and-human-review). Verify that the automated checks have cleared and record the production submission's status and details link.
+For a Google Play handoff to human review, follow the [verified post-submission sequence](release/google-play.md#google-play-automated-checks-and-human-review). Verify that the automated checks have cleared and record the production submission's status and details link.
 
 Keep a resumable record under the game's established release directory. Record the build/hash, store app and release IDs, track, policy URL, submitted materials, observed status and time, and any human action still pending. Link the relevant store page or sanitized evidence in the handoff.

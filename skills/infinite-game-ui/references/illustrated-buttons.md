@@ -2,6 +2,8 @@
 
 Use ImageGen or the project's image generator to create artwork for gameplay, HUD and menu buttons. Pair each illustration with a short native text label underneath it. Follow the approved visual direction. Repeat an approved icon for the same action, and keep art readable at phone size. Record prompts, attribution, and selected assets in the game project.
 
+Prefer packaged PNG or WebP icon assets over SVG paths embedded in component code. Export transparent backgrounds and match apparent size across neighboring icons. Keep the image decorative when the native label already names the action.
+
 Generate aligned backplates or sprites for applicable interactions. Leave the label area empty for live text. Maintain one silhouette and hit target across the variants.
 
 | State | Treatment |

@@ -106,7 +106,7 @@ export async function createLocalSessionTransport({definition, persistence, gene
   const visibility = () => {if(globalThis.document?.hidden) pause(); else play();};
   globalThis.addEventListener?.('online', online); globalThis.document?.addEventListener('visibilitychange', visibility);
   return {
-    mode:'local', start, resume, act, retryGeneration,
+    mode:/** @type {const} */ ('local'), start, resume, act, retryGeneration,
     info: async () => ({id:definition.id, name:definition.name, defaultView:definition.defaultView,supportedViews:definition.supportedViews,composition:definition.composition,catalog:definition.catalog, assets:definition.assets, logicModules:definition.logicModules || [], capabilities:generation?['content']:[],local:true,contentContract:definition.contentContract,gameplayHash:definition.gameplay?.hash,agentKinds:definition.adapter.agentKinds||[],codeApiVersion:1,simulationStep:definition.simulationStep||.1}),
     subscribe: listener => {listeners.add(listener); return () => listeners.delete(listener);},
     snapshot, pause, play,

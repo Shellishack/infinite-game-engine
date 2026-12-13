@@ -1,6 +1,6 @@
 ---
 name: infinite-game-engine
-description: Guide a Codex-compatible harness to run or extend games using the Infinite Games shared engine contract, prompt seeds, bounded skills, and authoritative runtime.
+description: Run or extend Infinite Games projects, including game UI and HUD authoring with production ImageGen assets, bounded content generation, and authoritative gameplay.
 ---
 
 # Infinite Game Engine
@@ -11,7 +11,7 @@ In editing/development mode, start with **three equally authoritative pillars: g
 
 The shared world engine is Babylon.js for 2D, 2.5D and 3D. Use `@infinite-games/engine/client/renderer` and the [rendering contract](../../docs/RENDERING.md); do not add another world renderer. Bootstrap records and validates the Babylon backend. Authoritative server rules, harness, multiplayer and persistence remain in the shared runtime. React/DOM menus and texture-authoring canvases work alongside Babylon scenes.
 
-Use [Game UI Art Direction](../infinite-game-ui/SKILL.md) to author or customize game interfaces. It produces a game-owned visual contract and themed HUD/menus, without imposing a shared visual skin or adding arbitrary runtime-generated UI code.
+Load [Game UI Art Direction](../infinite-game-ui/SKILL.md) whenever creating or visually updating player-facing UI, including individual screens, panels and controls in existing games. Use ImageGen for missing production artwork such as themed icons, frames, panel textures and illustrations. Save and wire the assets into the game. Use code for layout, live text, accessibility and input states. An ImageGen concept can guide the design, but it does not satisfy the production art step.
 
 Use [Add 3D Game Models](../infinite-game-3d-models/SKILL.md) to create code-authored or AI-generated models and integrate them into the Babylon.js client.
 
@@ -30,7 +30,7 @@ Workspace games live under `games/` and install separately. Game projects that u
 
 Use [Playtest](../infinite-game-playtest/SKILL.md) to verify playable iterations through actual controls and screenshot review. [Independent Game Review](../infinite-game-review/SKILL.md) dispatches a separate [Game Critics](../game-critics/SKILL.md) specialist; its evidence-based verdict feeds the next development cycle without replacing mechanical acceptance.
 
-Use [Game Release](../infinite-game-release/SKILL.md) to prepare and verify storefront submissions, publish the game's privacy site, and track review or rollout on Google Play, Apple App Store, or Steam.
+Use [Game Release](../infinite-game-release/SKILL.md) to prepare and verify storefront submissions, publish the game's privacy site, and track review or rollout on Google Play, Apple App Store, Steam, or itch.io.
 
 ## Shared game controls
 

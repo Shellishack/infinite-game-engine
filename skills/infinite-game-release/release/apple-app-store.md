@@ -1,0 +1,5 @@
+# Apple App Store release workflow
+
+- Match the bundle ID, app version and build in App Store Connect. Upload through the project's supported Apple workflow, wait for build processing and select the intended build. Fill in app information, age rating, app privacy, review notes and access details as applicable. Apply the [release skill's declaration rules](../SKILL.md#submit-and-verify) to export compliance.
+- Enter the public privacy-policy URL in App Store Connect and keep the in-app link easy to reach. Reconcile the privacy answers with the policy and app behavior. [Manage app privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) · [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+- Verify the configured release option. Adding a version for review stages it in a submission. Complete the submission action when authorized and verify the state. [Submit an app](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)

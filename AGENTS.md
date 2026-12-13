@@ -4,6 +4,8 @@ Engine editing skills must treat gameplay/mechanics, aesthetics/art direction an
 
 Use Babylon.js as the sole shared game rendering engine for 2D, sprite-isometric 2.5D and 3D. See `docs/RENDERING.md`. Keep projection and presentation separate from authoritative game rules; do not introduce another renderer dependency.
 
+When authoring or visually updating player-facing game UI, load `skills/infinite-game-ui/SKILL.md` even for a single component in an existing game. Use ImageGen for missing production artwork and integrate the exported assets into the playable UI.
+
 After changing playable behavior, follow `docs/PLAYTESTING.md`: acceptance checks, an active browser playtest completed by scenario coverage, without a session deadline, evidence review, and findings for the next development iteration. Do not equate scripted acceptance with a playtest or human enjoyment.
 
 During game development, test UI changes in the running client. Default to Playwright for end-to-end checks, and use Codex Browser, other browser-use tools, or direct Chromium controls for interactive verification. Do not use desktop Computer Use for game UI testing. See [browser testing tools](docs/PLAYTESTING.md#browser-testing-tools).
