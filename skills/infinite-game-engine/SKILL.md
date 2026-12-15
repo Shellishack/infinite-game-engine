@@ -32,6 +32,8 @@ Use [Playtest](../infinite-game-playtest/SKILL.md) to verify playable iterations
 
 Use [Game Release](../infinite-game-release/SKILL.md) to prepare and verify storefront submissions, publish the game's privacy site, and track review or rollout on Google Play, Apple App Store, Steam, or itch.io.
 
+For game promotion, use [Game Promotion Posts](../infinite-game-promotion-posts/SKILL.md) for organic copy and outreach, [Game Promotion Shorts](../infinite-game-promotion-shorts/SKILL.md) for gameplay video, and [Game Promotion Ads](../infinite-game-promotion-ads/SKILL.md) for paid acquisition campaigns.
+
 ## Shared game controls
 
 Follow [Game Controls](../../docs/GAME-CONTROLS.md) for every authored or changed control system. Plan keyboard/mouse and touchscreen equivalents for every gameplay action in the game-owned `gameplay.md`; gamepad support is optional. Reuse `@infinite-games/engine/client/controls` presets and input helpers where appropriate, or implement custom adapters under the same semantic-action, simultaneous-pointer, focus/cancellation and server-authority contract. Include touch layouts in the selected visual references before production UI implementation; show them first and honor review checkpoints when requested. Verify both input modes and disclose emulation versus real-device evidence; shared helper tests do not verify a game integration.
