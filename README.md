@@ -12,6 +12,8 @@ Headless art import: `convert-unity-assets` and `convert-unreal-assets` accept l
 
 Android publishing uses the shared Node.js command `infinite-games publish play <signed.aab> --package <application-id> --track internal --version-code <number>`. Set `GOOGLE_APPLICATION_CREDENTIALS` to a Play-authorized service account key file outside the repository. The command uploads, validates, commits, and verifies the requested track. Pass `--name` and `--notes` for release details. Select production explicitly for public releases. Google Play's review and managed publishing settings apply.
 
+Standalone offline web games can also build App Store-signed iOS IPAs on a macOS host with Xcode 26+ using the shared Node.js `@infinite-games/engine/ios-packaging` module. The `@infinite-games/engine/apple-signing` module provisions the bundle ID, distribution certificate and profile with an authorized App Store Connect team key. Store all signing materials outside Git and use protected CI secrets. The iOS packager exports a local IPA for testing or future submission.
+
 The engine includes skills for editing/bootstrap, runtime preparation, community reuse and evidence-based playtesting in `skills/`. Each game project owns `gameplay.md`; the project loader includes that design contract in generation context. Run a configured game's `npm run bootstrap` to test, build and write its package manifest. See [project layout](docs/PROJECT-LAYOUT.md).
 
 Promote a playable game with [organic posts and outreach](skills/infinite-game-promotion-posts/SKILL.md), [short gameplay videos](skills/infinite-game-promotion-shorts/SKILL.md), and [paid acquisition campaigns](skills/infinite-game-promotion-ads/SKILL.md).

@@ -6,6 +6,8 @@
   "exports": {
     "./packaging": "./src/packaging.js",
     "./publishing": "./src/play-publishing.js",
+    "./ios-packaging": "./src/ios-packaging.js",
+    "./apple-signing": "./src/apple-signing.js",
     "./branding": "./src/branding.js",
     "./packaged-server": "./src/packaged-server.js",
     "./local-session": "./src/local-session.js",
