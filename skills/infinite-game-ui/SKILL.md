@@ -5,6 +5,8 @@ description: Create or visually update player-facing Infinite Games UI, from HUD
 
 # Game UI art direction
 
+**Localization is required from day one.** Follow [Game localization](../infinite-game-localization/SKILL.md) for every game and feature. Always use stable labels from centralized locale catalogs for all player-facing text, including dialogue, menus, HUD, accessibility labels, world signs and errors. Never hardcode inline player text. Keep text out of generated art and store IDs in game state. Validate translation coverage, layout and demo isolation before release.
+
 Begin with the [three-pillar design workflow](../infinite-game-editor/references/three-pillars.md). Aesthetic planning and concrete image concepts or isolated HTML mockups come before production UI or game implementation. By default, select a coherent artifact/revision and chain directly into the working interface in the game-owned client without asking for design permission. When the developer requests a preview or review, show the concepts first and honor any explicit approval, selection, waiting or design-only checkpoint. A preview followed by implementation without a checkpoint permits showing the design and continuing. This authoring skill does not automatically generate themes at runtime.
 
 ## Establish the visual contract

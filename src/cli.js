@@ -6,6 +6,12 @@ import {engineAttribution} from './engine-attribution.js';
 
 export async function runCli(argv=process.argv.slice(2)){
  if(argv[0]==='package')return (await import('./packaging-cli.js')).runPackagingCli(argv.slice(1));
+ if(argv[0]==='publish'){
+   const {runPlayPublishingCli}=await import('./play-publishing.js');
+   if(argv.length===1||argv[1]==='--help'||argv[1]==='-h')return runPlayPublishingCli(['--help']);
+   if(argv[1]==='play')return runPlayPublishingCli(argv.slice(2));
+   throw Error('Expected publish play');
+ }
  const {values,positionals}=parseArgs({args:argv,allowPositionals:true,options:{project:{type:'string'},host:{type:'string'},port:{type:'string'},data:{type:'string'},public:{type:'string'},library:{type:'string'},'allow-origin':{type:'string',multiple:true},'token-file':{type:'string'},'trust-proxy':{type:'string'},help:{type:'boolean',short:'h'},version:{type:'boolean'}}});
  if(values.version){console.log(`${engineAttribution.name} ${engineAttribution.version}`);return;}
  if(values.help||!positionals.length){console.log('Usage: infinite-games serve --project <game-folder> [--port 8793] [--host 127.0.0.1]\n\nOptions: --data <folder> --public <client-build> --library <folder>\n         --allow-origin <exact-client-origin> (repeatable)\n         --token-file <access-key-file> --trust-proxy <trusted-IP-or-subnet>\n\nGame logic, saves and generation run on this server. Browser clients may be hosted separately.\nRemote binding requires INFINITE_SERVER_TOKEN or --token-file (24+ characters).');return;}

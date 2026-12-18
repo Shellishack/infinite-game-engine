@@ -25,7 +25,7 @@ Raw fetched articles stay in the unshipped `.cache`. Shipped resources contain m
 
 ## Numbers and engagement
 
-The mechanics template registers inputs/costs, output and power rates, reward timing, bottlenecks, changed choices and failure/recovery consequences with units, method, evidence window and assumptions. The [catalog helper](../skills/game-mechanics-critic/scripts/analyze_catalog.py) accepts JSON and calculates nominal recipe rates/feed ratios. It executes no generated code and does not claim measured throughput or enjoyment.
+The mechanics template registers inputs/costs, output and power rates, reward timing, bottlenecks, changed choices and failure/recovery consequences with units, method, evidence window and assumptions. The [catalog helper](../skills/game-mechanics-critic/scripts/analyze-catalog.ts) accepts JSON and calculates nominal recipe rates/feed ratios. Run it with `node --experimental-strip-types`. It executes no generated code and does not claim measured throughput or enjoyment.
 
 For example, current Automation source definitions imply 1 ore / 3 s from a Drill and a 2 ore / 4 s Furnace requirement, a 1.5 producer-capacity ratio per Furnace. Placement, resource deposits, routing, initial stock, downtime and power still require actual play. A satisfying repeat loop can involve mastery, useful combinations, curiosity or attachment; a rising counter or successful automated run cannot establish human retention or addictiveness. Authentic human reactions remain separately attributed.
 

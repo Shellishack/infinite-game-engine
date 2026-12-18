@@ -5,6 +5,8 @@ description: Design and author Infinite Games projects through gameplay, aesthet
 
 # Infinite Games editor skill
 
+**Localization is required from day one.** Follow [Game localization](../infinite-game-localization/SKILL.md) for every game and feature. Always use stable labels from centralized locale catalogs for all player-facing text, including dialogue, menus, HUD, accessibility labels, world signs and errors. Never hardcode inline player text. Keep text out of generated art and store IDs in game state. Validate translation coverage, layout and demo isolation before release.
+
 For a detailed new-game or feature plan, use [Game Design and Development Planning](../infinite-game-plan/SKILL.md). Write the playable story, exact mechanics, catalogs, interaction and persistence rules before the engineering task list.
 
 ## Design before implementation

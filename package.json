@@ -5,11 +5,13 @@
   "type": "module",
   "exports": {
     "./packaging": "./src/packaging.js",
+    "./publishing": "./src/play-publishing.js",
     "./branding": "./src/branding.js",
     "./packaged-server": "./src/packaged-server.js",
     "./local-session": "./src/local-session.js",
     "./local-generation": "./src/local-generation.js",
     "./local-store": "./src/local-store.js",
+    "./client/localization": "./client/localization.ts",
     "./client/session-transport": "./client/session-transport.ts",
     "./client/packaged-runtime": "./client/packaged-runtime.js",
     "./authoring": "./src/authoring.js",
@@ -60,6 +62,7 @@
   "scripts": {
     "community": "node scripts/community-server.mjs",
     "test": "node --test test/*.test.js",
+    "test:critics": "node --experimental-strip-types --test skills/game-critics/scripts/validate-framework.test.ts skills/game-mechanics-critic/scripts/analyze-catalog.test.ts",
     "test:installer": "node --experimental-strip-types --test test/windows-installer.test.ts",
     "test:browser": "node scripts/gameplay-check.mjs",
     "test:website": "node scripts/check-website.mjs",

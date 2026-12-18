@@ -10,6 +10,8 @@ Editing starts with three equally authoritative pillars: **gameplay/mechanics, a
 
 Headless art import: `convert-unity-assets` and `convert-unreal-assets` accept local assets or direct download URLs and prepare GLBs for the engine’s Babylon.js clients. See [conversion setup and limits](docs/ASSET-CONVERSION.md), [Unity skill](skills/convert-unity-assets/SKILL.md) and [Unreal skill](skills/convert-unreal-assets/SKILL.md). Native Unreal export requires a matching installed engine; Unity packages support source-model extraction rather than prefab reconstruction.
 
+Android publishing uses the shared Node.js command `infinite-games publish play <signed.aab> --package <application-id> --track internal --version-code <number>`. Set `GOOGLE_APPLICATION_CREDENTIALS` to a Play-authorized service account key file outside the repository. The command uploads, validates, commits, and verifies the requested track. Pass `--name` and `--notes` for release details. Select production explicitly for public releases. Google Play's review and managed publishing settings apply.
+
 The engine includes skills for editing/bootstrap, runtime preparation, community reuse and evidence-based playtesting in `skills/`. Each game project owns `gameplay.md`; the project loader includes that design contract in generation context. Run a configured game's `npm run bootstrap` to test, build and write its package manifest. See [project layout](docs/PROJECT-LAYOUT.md).
 
 Promote a playable game with [organic posts and outreach](skills/infinite-game-promotion-posts/SKILL.md), [short gameplay videos](skills/infinite-game-promotion-shorts/SKILL.md), and [paid acquisition campaigns](skills/infinite-game-promotion-ads/SKILL.md).

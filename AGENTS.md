@@ -26,4 +26,4 @@ Engine acceptance profiles must exercise the compiled client and authoritative s
 
 Server-first architecture: authoritative game logic, persistence and harness execution run in the npm-installable Express engine server, started with `infinite-games serve`. Website clients may connect to a separately configured local/LAN/HTTPS engine. Client prediction is advisory. Preserve origin/access-key checks and keep provider credentials out of browser code. See docs/SERVER-ARCHITECTURE.md.
 
-Use TypeScript for new project code and skill scripts, with Node.js for command-line helpers and tests. Do not add Python helpers to game review skills.
+Use TypeScript for new project code and skill scripts, with Node.js for command-line helpers and tests. Use Node.js for shared publishing and other general-purpose utilities. Do not introduce Python scripts or dependencies into the engine or game projects. The existing Blender and Unreal native asset-export pipeline is an approved legacy exception because it uses those editors' Python APIs. Prefer the shared `infinite-games publish play` CLI for Google Play releases.
