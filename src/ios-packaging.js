@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, writeFile, copyFile, readdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile, copyFile, readdir, stat, cp } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -22,7 +22,7 @@ function plist(values) {
   return '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0">' + encode(values) + '</plist>\n';
 }
 
-export async function buildIosWebApp({ webBuild, icon, packageName, appName, version, buildNumber, teamId, profileName, outputDir }) {
+export async function buildIosWebApp({ webBuild, icon, packageName, appName, version, buildNumber, teamId, profileName, outputDir, backgroundColor='#1a1218', usesNonExemptEncryption }) {
   if (process.platform !== 'darwin') throw Error('iOS packaging requires a macOS host with Xcode.');
   if (!teamId || !profileName) throw Error('An Apple team ID and installed distribution provisioning profile are required.');
   if (!/^\d+\.\d+(?:\.\d+)?$/.test(version) || !/^\d+$/.test(String(buildNumber))) throw Error('Invalid iOS version or build number.');
@@ -34,14 +34,17 @@ export async function buildIosWebApp({ webBuild, icon, packageName, appName, ver
   const webDir = join(workspace, 'www');
   await mkdir(webDir);
   await mkdir(output, { recursive: true });
-  await copyFile(webFile, join(webDir, 'index.html'));
+  if ((await stat(webFile)).isDirectory()) {
+    if (!(await stat(join(webFile, 'index.html'))).isFile()) throw Error('The iOS web build must contain index.html.');
+    await cp(webFile, webDir, { recursive: true });
+  } else await copyFile(webFile, join(webDir, 'index.html'));
   await writeFile(join(workspace, 'package.json'), JSON.stringify({
     name: 'infinite-ios-build', private: true, version: '1.0.0',
     dependencies: { '@capacitor/core': capacitorVersion, '@capacitor/ios': capacitorVersion, '@capacitor/cli': capacitorVersion },
   }));
   await writeFile(join(workspace, 'capacitor.config.json'), JSON.stringify({
     appId: packageName, appName, webDir: 'www',
-    backgroundColor: '#1a1218', ios: { contentInset: 'never', backgroundColor: '#1a1218', scrollEnabled: false },
+    backgroundColor, ios: { contentInset: 'never', backgroundColor, scrollEnabled: false },
   }, null, 2));
   run('npm', ['install', '--no-audit', '--no-fund'], workspace);
   const capacitor = join(workspace, 'node_modules', '@capacitor', 'cli', 'bin', 'capacitor');
@@ -49,6 +52,10 @@ export async function buildIosWebApp({ webBuild, icon, packageName, appName, ver
   run(process.execPath, [capacitor, 'sync', 'ios'], workspace);
 
   const native = join(workspace, 'ios', 'App');
+  if(typeof usesNonExemptEncryption==='boolean'){
+    const infoPlist=join(native,'App','Info.plist');
+    run('/usr/bin/plutil',['-insert','ITSAppUsesNonExemptEncryption','-bool',String(usesNonExemptEncryption),infoPlist],workspace);
+  }
   const appIcon = join(native, 'App', 'Assets.xcassets', 'AppIcon.appiconset');
   await mkdir(appIcon, { recursive: true });
   // Convert through an opaque high-quality JPEG to ensure Apple's required RGB icon.
