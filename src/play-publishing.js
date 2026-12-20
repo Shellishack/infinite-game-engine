@@ -14,7 +14,7 @@ async function accessToken(credentialsPath) {
   }
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
-  const unsigned = `${encode({ alg: 'RS256', typ: 'JWT' })}.${encode({
+  const unsigned = `${encode({ alg: 'RS256', typ: 'JWT', ...(credentials.private_key_id ? { kid: credentials.private_key_id } : {}) })}.${encode({
     iss: credentials.client_email, scope, aud: tokenEndpoint, iat: now, exp: now + 3600,
   })}`;
   const signature = createSign('RSA-SHA256').update(unsigned).sign(credentials.private_key, 'base64url');
@@ -73,7 +73,7 @@ export async function publishPlayBundle({ packageName, bundle, track, versionCod
     if (notes) release.releaseNotes = [{ language: 'en-US', text: notes }];
     await request('PUT', path + trackPath, { track, releases: [release] });
     await request('POST', `${path}:validate`);
-    await request('POST', `${path}:commit`);
+    await request('POST', `${path}:commit${track === 'production' ? '?changesInReviewBehavior=ERROR_IF_IN_REVIEW' : ''}`);
     committed = true;
     console.log(`Committed ${packageName} version ${versionCode} to ${track}.`);
   } finally {
@@ -94,14 +94,33 @@ export async function publishPlayBundle({ packageName, bundle, track, versionCod
   }
 }
 
+export async function inspectPlayTracks({ packageName, credentialsPath = process.env.GOOGLE_APPLICATION_CREDENTIALS }, { request } = {}) {
+  if (!/^[A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+$/.test(packageName ?? '')) throw Error('Provide an Android package name.');
+  request ??= playRequest(await accessToken(credentialsPath));
+  const base = `/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/edits`;
+  const edit = await request('POST', base, {});
+  const path = `${base}/${encodeURIComponent(edit.id)}`;
+  try {
+    const result = await request('GET', `${path}/tracks`);
+    return { packageName, tracks: (result.tracks ?? []).map(track => ({ track: track.track, releases: track.releases?.map(release => ({ name: release.name, versionCodes: release.versionCodes, status: release.status })) ?? [] })) };
+  } finally {
+    await request('DELETE', path);
+  }
+}
 export async function runPlayPublishingCli(argv) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
     'package': { type: 'string' }, track: { type: 'string' }, 'version-code': { type: 'string' },
-    name: { type: 'string' }, notes: { type: 'string' }, credentials: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    name: { type: 'string' }, notes: { type: 'string' }, credentials: { type: 'string' }, check: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   } });
   if (values.help) {
     console.log('Usage: infinite-games publish play <signed.aab> --package <android-package> --track <track> --version-code <code> [--name <name>] [--notes <notes>] [--credentials <service-account.json>]');
     return;
+  }
+  if (values.check) {
+    if (positionals.length) throw Error('Do not supply a bundle when checking tracks.');
+    const result = await inspectPlayTracks({ packageName: values.package, credentialsPath: values.credentials });
+    console.log(JSON.stringify(result, null, 2));
+    return result;
   }
   if (positionals.length !== 1) throw Error('Expected exactly one signed .aab file.');
   const result = await publishPlayBundle({ packageName: values.package, bundle: positionals[0], track: values.track,
