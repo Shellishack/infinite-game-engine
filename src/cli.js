@@ -1,7 +1,6 @@
 import {parseArgs} from 'node:util';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {startEngineServer} from './server-runtime.js';
 import {engineAttribution} from './engine-attribution.js';
 
 export async function runCli(argv=process.argv.slice(2)){
@@ -20,6 +19,7 @@ export async function runCli(argv=process.argv.slice(2)){
  const host=values.host||process.env.HOST||'127.0.0.1',accessKey=values['token-file']?readFileSync(resolve(values['token-file']),'utf8').trim():process.env.INFINITE_SERVER_TOKEN||'';
  if(!['127.0.0.1','localhost','::1'].includes(host)&&accessKey.length<24)throw Error('Network hosting requires a server access key (24+ characters)');
  const port=values.port!==undefined?Number(values.port):process.env.PORT?Number(process.env.PORT):undefined;if(port!==undefined&&(!Number.isInteger(port)||port<0||port>65535))throw Error('Port must be an integer from 0 to 65535');
+ const {startEngineServer}=await import('./server-runtime.js');
  const result=await startEngineServer({projectDir:values.project||process.cwd(),host,port,dataDir:values.data,publicDir:values.public,libraryRoot:values.library,accessKey,allowedOrigins:values['allow-origin']||process.env.INFINITE_CLIENT_ORIGINS?.split(',').filter(Boolean)||[],trustProxy:values['trust-proxy']||false});
  console.log(`${result.definition.name}: http://${host.includes(':')?'['+host+']':host}:${result.address.port}`);
  let stopping=false;const stop=async()=>{if(stopping)return;stopping=true;await result.service.close();process.exit(0);};process.once('SIGINT',stop);process.once('SIGTERM',stop);return result;
