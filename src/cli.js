@@ -10,7 +10,8 @@ export async function runCli(argv=process.argv.slice(2)){
    const {runPlayPublishingCli}=await import('./play-publishing.js');
    if(argv.length===1||argv[1]==='--help'||argv[1]==='-h')return runPlayPublishingCli(['--help']);
    if(argv[1]==='play')return runPlayPublishingCli(argv.slice(2));
-   throw Error('Expected publish play');
+   if(argv[1]==='apple')return (await import('./apple-publishing.js')).runApplePublishingCli(argv.slice(2));
+   throw Error('Expected publish play or publish apple');
  }
  const {values,positionals}=parseArgs({args:argv,allowPositionals:true,options:{project:{type:'string'},host:{type:'string'},port:{type:'string'},data:{type:'string'},public:{type:'string'},library:{type:'string'},'allow-origin':{type:'string',multiple:true},'token-file':{type:'string'},'trust-proxy':{type:'string'},help:{type:'boolean',short:'h'},version:{type:'boolean'}}});
  if(values.version){console.log(`${engineAttribution.name} ${engineAttribution.version}`);return;}
