@@ -43,6 +43,7 @@
     "./client/sprite-world": "./client/sprite-world.tsx",
     "./client/three-world": "./client/three-world.tsx",
     "./client/game-types": "./client/game-types.ts",
+    "./client/recorder": "./client/recorder.js",
     "./client/audio": "./client/audio.ts",
     "./client/community": "./client/community.tsx",
     "./code": "./src/code-runtime.js",

@@ -5,6 +5,8 @@ description: Prepare and measure paid game acquisition campaigns across Google A
 
 # Promote a game with paid ads
 
+Use the [engine video recorder](../../docs/RECORDING.md) for gameplay. Honor the requested fps, defaulting to 30. Prefer direct fixed-rate video encoding over exporting still sequences. Check motion and timing on the finished ad.
+
 ## Define a measurable campaign
 
 Confirm the target audience, platform, live destination, supported regions, and business goal. An Android install campaign should lead to the Android store listing. A paid desktop game might instead optimize for purchases, with demo downloads tracked separately where attribution supports it. If the user means ads that earn revenue inside the game, route to monetization setup and the applicable [Game Release](../infinite-game-release/SKILL.md) requirements for disclosures and store submission.

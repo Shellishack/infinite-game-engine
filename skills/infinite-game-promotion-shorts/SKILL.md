@@ -5,6 +5,8 @@ description: Plan, capture, edit, and verify vertical gameplay shorts for TikTok
 
 # Make short gameplay videos
 
+Capture gameplay with the [engine video recorder](../../docs/RECORDING.md). Set the requested fps (default 30). Use live tab capture for HUD and tab audio, or fixed-rate recording for smooth canvas footage on slow machines. Check for repeated frames before delivery.
+
 ## Plan one playable hook
 
 Pick one moment that reads immediately on a phone, such as fast restoration, a surprise reveal, a close escape, or a funny NPC exchange. Verify the moment in the target build and plan the shots around it. A cleaning short can open on the muddy paw, show brush → rinse → dry in that order, and finish on the clean paw. A separate short could follow the delivery from the doorstep to the box opening. Use longer cuts when the payoff needs more context.

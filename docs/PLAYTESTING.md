@@ -97,3 +97,5 @@ From `games/infinite-automation/`, `npm run iterate` runs tests/build/acceptance
 ## Aesthetic gate
 
 Open screenshots of the supported client layouts and the views and interactions relevant to the review. Aesthetics are a required category: assess silhouette/readability, palette/material coherence, foreground/background contrast, camera framing, texture repetition, typography, spacing and clutter. Rate each as strong, adequate or needs work with a named image and concrete next change. These are reviewer judgments, not automatic aesthetic scores or human enjoyment measurements. Rendering success is not aesthetic acceptance. Save a before/after contact sheet when useful.
+
+For video evidence, see [Recording gameplay](RECORDING.md) for tab, canvas and fixed-rate capture.
