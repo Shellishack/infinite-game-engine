@@ -22,7 +22,7 @@ function plist(values) {
   return '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0">' + encode(values) + '</plist>\n';
 }
 
-export async function buildIosWebApp({ webBuild, icon, packageName, appName, version, buildNumber, teamId, profileName, outputDir, backgroundColor='#1a1218', usesNonExemptEncryption }) {
+export async function buildIosWebApp({ gameCenterPlugin, localNotifications=false, webBuild, icon, packageName, appName, version, buildNumber, teamId, profileName, outputDir, backgroundColor='#1a1218', usesNonExemptEncryption }) {
   if (process.platform !== 'darwin') throw Error('iOS packaging requires a macOS host with Xcode.');
   if (!teamId || !profileName) throw Error('An Apple team ID and installed distribution provisioning profile are required.');
   if (!/^\d+\.\d+(?:\.\d+)?$/.test(version) || !/^\d+$/.test(String(buildNumber))) throw Error('Invalid iOS version or build number.');
@@ -40,7 +40,7 @@ export async function buildIosWebApp({ webBuild, icon, packageName, appName, ver
   } else await copyFile(webFile, join(webDir, 'index.html'));
   await writeFile(join(workspace, 'package.json'), JSON.stringify({
     name: 'infinite-ios-build', private: true, version: '1.0.0',
-    dependencies: { '@capacitor/core': capacitorVersion, '@capacitor/ios': capacitorVersion, '@capacitor/cli': capacitorVersion },
+    dependencies: { '@capacitor/core': capacitorVersion, '@capacitor/ios': capacitorVersion, '@capacitor/cli': capacitorVersion, ...(localNotifications?{'@capacitor/local-notifications':'8.3.2'}:{}) },
   }));
   await writeFile(join(workspace, 'capacitor.config.json'), JSON.stringify({
     appId: packageName, appName, webDir: 'www',
@@ -70,7 +70,20 @@ export async function buildIosWebApp({ webBuild, icon, packageName, appName, ver
   // Pin signing and version settings on the app target in the generated Xcode project.
   const project = join(native, 'App.xcodeproj');
   const pbxPath = join(project, 'project.pbxproj');
-  const settings = await readFile(pbxPath, 'utf8');
+  let settings = await readFile(pbxPath, 'utf8');
+  if (gameCenterPlugin) {
+    const app = join(native, 'App');
+    const storyboard = join(app, 'Base.lproj', 'Main.storyboard');
+    const xml = await readFile(storyboard, 'utf8');
+    const updated = xml.replace(/customClass="CAPBridgeViewController"(?: customModule="Capacitor")?/, 'customClass="PlushyBridgeController"');
+    if (updated === xml) throw Error('Cannot locate Capacitor bridge controller');
+    await writeFile(storyboard, updated);
+    // AppDelegate already belongs to the generated target.
+    const delegate = join(app, 'AppDelegate.swift');
+    await writeFile(delegate, (await readFile(delegate, 'utf8')) + '\n' + gameCenterPlugin);
+    await writeFile(join(app, 'App.entitlements'), plist({'com.apple.developer.game-center':true}));
+    settings = settings.replaceAll('CODE_SIGN_STYLE = Automatic;', 'CODE_SIGN_ENTITLEMENTS = App/App.entitlements;\nCODE_SIGN_STYLE = Automatic;');
+  }
   if (!settings.includes('CODE_SIGN_STYLE = Automatic;')) throw Error('Capacitor template signing settings changed.');
   await writeFile(pbxPath, settings.replaceAll('CODE_SIGN_STYLE = Automatic;',
     'CODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = "' + teamId + '";\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "' + profileName.replaceAll('"', '\\"') + '";'));
