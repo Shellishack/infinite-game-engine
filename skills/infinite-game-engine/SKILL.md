@@ -34,6 +34,8 @@ Use [Playtest](../infinite-game-playtest/SKILL.md) to verify playable iterations
 
 Use [Game Release](../infinite-game-release/SKILL.md) to prepare and verify storefront submissions, publish the game's privacy site, and track review or rollout on Google Play, Apple App Store, Steam, or itch.io.
 
+Optimize game marketing for new installs by default. Carry that goal through creative selection, store links, campaign bidding and reporting. Use a different objective only when the developer explicitly requests it. A request for a video format or placement does not change the goal.
+
 For game promotion, use [Store Listing Covers](../infinite-game-promotion-store/SKILL.md) for store artwork and screenshot galleries, [Game Promotion Posts](../infinite-game-promotion-posts/SKILL.md) for organic copy and outreach, [Game Promotion Shorts](../infinite-game-promotion-shorts/SKILL.md) for gameplay video, and [Game Promotion Ads](../infinite-game-promotion-ads/SKILL.md) for paid acquisition campaigns.
 
 ## Shared game controls

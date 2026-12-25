@@ -5,6 +5,8 @@ description: Draft and adapt organic game launch posts, devlogs, showcase submis
 
 # Promote a game with posts
 
+Optimize for new installs by default. Give players one clear reason to play and a direct, verified store link where supported. Otherwise give the exact searchable title and live store. Favor posts that drive attributed installs. Treat clicks and reactions as supporting evidence when attribution is limited.
+
 ## Establish what players can do today
 
 Read the game's `AGENTS.md` and the relevant release record. Verify the public title, playable build, editions, platforms, price, regions, and links needed for the post. Use actual gameplay evidence for feature claims. If an update is still in review, describe it as upcoming. Confirm any development-tool or model attribution before including it.

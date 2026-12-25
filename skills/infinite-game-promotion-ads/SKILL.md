@@ -7,11 +7,21 @@ description: Prepare and measure paid game acquisition campaigns across Google A
 
 Use the [engine video recorder](../../docs/RECORDING.md) for gameplay. Honor the requested fps, defaulting to 30. Prefer direct fixed-rate video encoding over exporting still sequences. Check motion and timing on the finished ad.
 
-## Define a measurable campaign
+## Optimize for new installs
+
+Default every paid acquisition campaign to new installs unless the developer explicitly requests another objective. Shorts and Reels describe the creative or placement. Never infer a video views, reach, engagement or traffic objective from them.
+
+Before spending, verify all three settings independently.
+
+1. **Bidding.** Select the platform's app install objective and maximize install volume. For example, use Google App installs with Install volume or Meta App promotion with Maximize number of app installs. Check the effective bidding goal in the final review.
+2. **Destination.** Match the advertised game, publisher, package or app ID, OS and region to the live store listing. Test the install action on each ad or its inherited destination. A working store link alone does not establish install optimization.
+3. **Measurement.** Select the correct app's primary install conversion. Verify that the store integration, SDK or attribution partner receives events for that app using recent activity or a test install. Document any first-open proxy and attribution window.
+
+If tracking is unverified or the requested placements cannot optimize for installs, keep the campaign in draft. Explain the blocker and propose a compatible setup. Obtain approval before broadening restricted placements or substituting another goal. When replacing campaigns, account for spend already incurred, overlapping delivery and daily overdelivery within the approved budget and end date.
 
 Confirm the target audience, platform, live destination, supported regions, and business goal. An Android install campaign should lead to the Android store listing. A paid desktop game might instead optimize for purchases, with demo downloads tracked separately where attribution supports it. If the user means ads that earn revenue inside the game, route to monetization setup and the applicable [Game Release](../infinite-game-release/SKILL.md) requirements for disclosures and store submission.
 
-Use results from [organic posts](../infinite-game-promotion-posts/SKILL.md) and [gameplay shorts](../infinite-game-promotion-shorts/SKILL.md) as inputs when available. Small samples can suggest a hook to test. Confirm whether the store and ad account expose usable acquisition or purchase attribution before choosing an optimization event. If only clicks are measurable, report the test as a traffic test.
+Use results from [organic posts](../infinite-game-promotion-posts/SKILL.md) and [gameplay shorts](../infinite-game-promotion-shorts/SKILL.md) as inputs when available. Small samples can suggest a hook to test. If only clicks are measurable, label the evidence as traffic only.
 
 ## Prepare a small creative test
 
@@ -21,6 +31,8 @@ Use results from [organic posts](../infinite-game-promotion-posts/SKILL.md) and 
 - Give the test a spending limit and a decision rule before launch. Use the developer's budget and currency. If a test can spend beyond the intended amount through daily pacing, dates, or another setting, use a hard cap where supported or make that limitation clear before activation.
 
 ## Verify and interpret
+
+Lead install reports and creative decisions with attributed new installs and cost per install (total spend divided by attributed installs). Leave cost per install undefined when installs are zero or unavailable. Use views, clicks and store visits to diagnose where players drop off. Verify actual delivery and event receipt after launch before increasing spend.
 
 Distinguish campaign preparation, saving a draft, submitting to platform review, starting delivery, and changing spend. Use the authorization for the requested action before activation or budget changes. Inspect the account after submission to verify the effective settings and platform status. On an uncertain action, reconcile existing campaigns by account, name, and ID before retrying.
 

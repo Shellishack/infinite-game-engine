@@ -5,6 +5,8 @@ description: Create or revise game store listing covers, landscape hero images, 
 
 # Create a game store gallery
 
+Optimize for new installs by default. Match the first image to the gameplay promised by the referring ad or post. When testing variants, compare first-time installs per eligible listing visitor using the same store definition, audience and time window. Keep promotional calls to action within storefront rules.
+
 Help a player answer two questions at thumbnail size. What am I taking on? What will I actually do? Use a recognizable place and character for the first answer. Show a specific action and its payoff for each subsequent image.
 
 ## Plan the gallery

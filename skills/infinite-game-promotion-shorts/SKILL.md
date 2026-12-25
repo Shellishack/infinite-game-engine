@@ -5,6 +5,8 @@ description: Plan, capture, edit, and verify vertical gameplay shorts for TikTok
 
 # Make short gameplay videos
 
+Optimize for new installs by default. Show the playable payoff and finish with a legible install prompt, searchable game title and available stores. Verify the destination wherever links are supported. Compare cuts by attributable installs when available. For paid distribution, follow the [install campaign checks](../infinite-game-promotion-ads/SKILL.md) even when the requested placement is Shorts or Reels.
+
 Capture gameplay with the [engine video recorder](../../docs/RECORDING.md). Set the requested fps (default 30). Use live tab capture for HUD and tab audio, or fixed-rate recording for smooth canvas footage on slow machines. Check for repeated frames before delivery.
 
 ## Plan one playable hook
